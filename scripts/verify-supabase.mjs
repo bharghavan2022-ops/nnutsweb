@@ -23,7 +23,7 @@ function loadEnv(file) {
 loadEnv(".env.local");
 
 const URL_ = process.env.SUPABASE_URL?.replace(/\/$/, "");
-const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const KEY = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ANON = process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
 const APP = process.argv[2];
 
@@ -34,7 +34,7 @@ const check = (name, ok, detail = "") => {
 };
 
 if (!URL_ || !KEY) {
-  console.error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set in .env.local");
+  console.error("SUPABASE_URL and SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY) must be set in .env.local");
   process.exit(1);
 }
 check("SUPABASE_URL looks like a Supabase project URL", /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(URL_), URL_);

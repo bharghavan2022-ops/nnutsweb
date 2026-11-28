@@ -28,7 +28,8 @@ export const env = {
   },
   get supabase() {
     const url = read("SUPABASE_URL");
-    const key = read("SUPABASE_SERVICE_ROLE_KEY");
+    // Supabase's dashboard now calls it the "secret key"; the legacy name still works.
+    const key = read("SUPABASE_SECRET_KEY") ?? read("SUPABASE_SERVICE_ROLE_KEY");
     return url && key ? { url: url.replace(/\/$/, ""), key } : null;
   },
   get resend() {
