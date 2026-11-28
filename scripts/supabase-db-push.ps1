@@ -36,7 +36,7 @@ $ok = $false
 foreach ($t in $targets) {
   Write-Host ""
   Write-Host "Connecting via $($t.name)..." -ForegroundColor DarkGray
-  & npx supabase db push --remote=$($t.url) --yes
+  & npx --yes supabase@3.4.0 db push --remote=$($t.url) --yes
   if ($LASTEXITCODE -eq 0) { $ok = $true; break }
   Write-Host "That route didn't work; trying the next one." -ForegroundColor Yellow
 }
