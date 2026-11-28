@@ -3,10 +3,24 @@
  * approved information from NNUTS before launch.
  */
 
+/**
+ * Canonical origin for metadata, sitemap and structured data.
+ * 1. NEXT_PUBLIC_SITE_URL if set explicitly.
+ * 2. On Vercel: the project's production domain (system env). This becomes the custom
+ *    domain automatically once nnutsmedia.com is attached — no setting to remember.
+ * 3. Local development.
+ */
+export function siteOrigin(): string {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  const vercel = process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (vercel) return `https://${vercel}`;
+  return "http://localhost:3000";
+}
+
 export const site = {
   name: "NNUTS Media",
   shortName: "NNUTS",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: siteOrigin(),
   /** DRAFT positioning — the brief requires the key headline to be approved. */
   description:
     "NNUTS Media is a Chennai-based growth marketing and creative partner: social media and performance marketing, video and creative production, and branding & design.",

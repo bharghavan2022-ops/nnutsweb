@@ -1,4 +1,5 @@
 import "server-only";
+import { siteOrigin } from "@/content/site";
 
 /**
  * Server-side configuration. Read lazily so tests can set process.env first.
@@ -21,7 +22,7 @@ export const env = {
     return process.env.NODE_ENV === "production";
   },
   get siteUrl() {
-    return read("SITE_URL") ?? "http://localhost:3000";
+    return read("SITE_URL") ?? siteOrigin();
   },
   get ipHashSalt() {
     return read("IP_HASH_SALT") ?? "dev-only-salt";
