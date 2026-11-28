@@ -184,12 +184,22 @@ select e.id, e.created_at, e.route, e.status, e.owner, e.is_duplicate,
 from enquiries e join contacts c on c.id = e.contact_id;
 
 -- ---------------------------------------------------------------------------
--- Lock everything down: server (service role) only
+-- Lock everything down: server (service role / sb_secret key) only.
+-- RLS on + no policies blocks anon/authenticated even if grants exist; grants are
+-- revoked anyway as a second layer. Supabase requires explicit grants for
+-- service_role too ("a missing grant returns a permission error"), so grant them.
 -- ---------------------------------------------------------------------------
 alter table contacts   enable row level security;
 alter table enquiries  enable row level security;
 alter table audit_runs enable row level security;
 
+revoke all on contacts, enquiries, audit_runs, lead_pipeline from anon, authenticated;
 revoke all on function submit_enquiry(jsonb)   from public, anon, authenticated;
 revoke all on function purge_expired(int, int) from public, anon, authenticated;
-revoke all on lead_pipeline from anon, authenticated;
+revoke all on function touch_updated_at()      from public, anon, authenticated;
+
+grant usage on schema public to service_role;
+grant select, insert, update, delete on contacts, enquiries, audit_runs to service_role;
+grant select on lead_pipeline to service_role;
+grant execute on function submit_enquiry(jsonb)   to service_role;
+grant execute on function purge_expired(int, int) to service_role;

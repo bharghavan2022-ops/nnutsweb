@@ -55,7 +55,7 @@ docs/                  BACKEND.md, FRONTEND.md
 
 ## Going live: checklist
 
-1. **Supabase:** create the project, run `supabase/migrations/0001_leads.sql`, set the keys, then run `npm run verify:supabase`.
+1. **Supabase:** create the project, run `supabase/migrations/20261127000000_leads.sql`, set the keys, then run `npm run verify:supabase`.
 2. **Resend:** verify the sending domain; set `RESEND_API_KEY`, `NOTIFY_FROM` and `OWNER_*_EMAIL`.
 3. **Turnstile** (recommended): set the site key and the secret.
 4. **GTM:** set `NEXT_PUBLIC_GTM_ID`. GA4 and the conversion tags are configured in GTM.

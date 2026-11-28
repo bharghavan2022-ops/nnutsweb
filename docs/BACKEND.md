@@ -53,7 +53,7 @@ fire on the client **only after** the server returns 201.
 
 ## Data model (Supabase)
 
-Migration: [`supabase/migrations/0001_leads.sql`](../supabase/migrations/0001_leads.sql)
+Migration: [`supabase/migrations/20261127000000_leads.sql`](../supabase/migrations/20261127000000_leads.sql)
 
 - `contacts`: one row per email (case-insensitive, `citext unique`).
 - `enquiries`: every submission. Carries route, service, budget, timeline, brief, attribution
@@ -108,7 +108,7 @@ bio, website, follower and media counts, and recent posts with public like and c
 
 1. Copy `.env.example` → `.env.local`. With nothing filled in, dev works: leads go to `./.data/leads.json`,
    emails are disabled, and the audit runs in manual-review mode.
-2. **Supabase:** create a project, run `supabase/migrations/0001_leads.sql` in the SQL editor, then set
+2. **Supabase:** create a project, run `supabase/migrations/20261127000000_leads.sql` in the SQL editor, then set
    `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`. In production the API returns 503 without them, rather than lose leads.
 3. **Resend:** verify the sending domain, then set `RESEND_API_KEY`, `NOTIFY_FROM` and `OWNER_*_EMAIL` per route.
 4. **Turnstile (recommended):** create a widget, then set `TURNSTILE_SECRET_KEY` + `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.

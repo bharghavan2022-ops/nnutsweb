@@ -5,12 +5,21 @@ import type { AuditRunRecord, EnquiryRecord, LeadStore, SubmitResult } from "./t
  * Supabase adapter over PostgREST using the service-role key (server only).
  * No SDK dependency: three endpoints, plain fetch, explicit timeouts.
  */
-export function createSupabaseStore(cfg: { url: string; key: string }): LeadStore {
-  const headers = {
-    apikey: cfg.key,
-    Authorization: `Bearer ${cfg.key}`,
+/**
+ * New-style keys (`sb_secret_…`) aren't JWTs and must be sent ONLY on the `apikey` header —
+ * Supabase rejects them on `Authorization: Bearer`. Legacy `service_role` JWTs (start with "eyJ")
+ * still get the Bearer header too, which is what they expect.
+ */
+export function supabaseHeaders(key: string): Record<string, string> {
+  return {
+    apikey: key,
+    ...(key.startsWith("eyJ") ? { Authorization: `Bearer ${key}` } : {}),
     "Content-Type": "application/json",
   };
+}
+
+export function createSupabaseStore(cfg: { url: string; key: string }): LeadStore {
+  const headers = supabaseHeaders(cfg.key);
 
   async function call<T>(path: string, init: RequestInit & { expectJson?: boolean } = {}): Promise<T> {
     const res = await fetch(`${cfg.url}/rest/v1/${path}`, {

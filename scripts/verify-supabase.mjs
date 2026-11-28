@@ -24,7 +24,7 @@ loadEnv(".env.local");
 
 const URL_ = process.env.SUPABASE_URL?.replace(/\/$/, "");
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const ANON = process.env.SUPABASE_ANON_KEY;
+const ANON = process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
 const APP = process.argv[2];
 
 const results = [];
@@ -42,7 +42,8 @@ check("SUPABASE_URL looks like a Supabase project URL", /^https:\/\/[a-z0-9-]+\.
 async function rest(path, { key = KEY, ...init } = {}) {
   const res = await fetch(`${URL_}/rest/v1/${path}`, {
     ...init,
-    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...init.headers },
+    // sb_ keys go on `apikey` only; legacy JWT keys (eyJ…) also need the Bearer header.
+    headers: { apikey: key, ...(key.startsWith("eyJ") ? { Authorization: `Bearer ${key}` } : {}), "Content-Type": "application/json", ...init.headers },
   });
   const text = await res.text();
   let body;
