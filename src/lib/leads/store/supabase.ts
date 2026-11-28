@@ -1,0 +1,68 @@
+import "server-only";
+import type { AuditRunRecord, EnquiryRecord, LeadStore, SubmitResult } from "./types";
+
+/**
+ * Supabase adapter over PostgREST using the service-role key (server only).
+ * No SDK dependency: three endpoints, plain fetch, explicit timeouts.
+ */
+export function createSupabaseStore(cfg: { url: string; key: string }): LeadStore {
+  const headers = {
+    apikey: cfg.key,
+    Authorization: `Bearer ${cfg.key}`,
+    "Content-Type": "application/json",
+  };
+
+  async function call<T>(path: string, init: RequestInit & { expectJson?: boolean } = {}): Promise<T> {
+    const res = await fetch(`${cfg.url}/rest/v1/${path}`, {
+      ...init,
+      headers: { ...headers, ...(init.headers as Record<string, string> | undefined) },
+      signal: AbortSignal.timeout(8_000),
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      throw new Error(`Supabase ${init.method ?? "GET"} ${path} failed: ${res.status} ${detail.slice(0, 300)}`);
+    }
+    return (init.expectJson === false ? undefined : await res.json()) as T;
+  }
+
+  return {
+    kind: "supabase",
+
+    submitEnquiry(record: EnquiryRecord) {
+      return call<SubmitResult>("rpc/submit_enquiry", { method: "POST", body: JSON.stringify({ p: record }) });
+    },
+
+    async setNotificationStatus(enquiryId, status) {
+      await call(`enquiries?id=eq.${encodeURIComponent(enquiryId)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ notification_status: status }),
+        headers: { Prefer: "return=minimal" },
+        expectJson: false,
+      });
+    },
+
+    async saveAuditRun(run: AuditRunRecord) {
+      const rows = await call<{ id: string }[]>("audit_runs?select=id", {
+        method: "POST",
+        body: JSON.stringify(run),
+        headers: { Prefer: "return=representation" },
+      });
+      return { id: rows[0].id };
+    },
+
+    async auditRunExists(id) {
+      const rows = await call<{ id: string }[]>(`audit_runs?select=id&id=eq.${encodeURIComponent(id)}&limit=1`);
+      return rows.length > 0;
+    },
+
+    async ping() {
+      try {
+        await call("audit_runs?select=id&limit=1");
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  };
+}

@@ -1,0 +1,143 @@
+# NNUTS Media — Backend
+
+Lead capture and 9X Instagram Audit backend for the NNUTS Media website.
+Next.js App Router route handlers + TypeScript + Zod, Supabase (Postgres) for storage,
+Resend for owner notifications. No SDK dependencies for integrations: each is a few `fetch` calls.
+
+## Endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/api/enquiries` | All three enquiry routes: `growth`, `creative`, `audit` (detailed audit request) |
+| `POST` | `/api/audit` | 9X Audit quick verdict for a pasted Instagram profile |
+| `GET`  | `/api/health` | Uptime check: store reachability and which integrations are live (no secrets) |
+
+### `POST /api/enquiries`
+
+Body is discriminated by `route`. Shared fields: `name`, `email`, `brand`, `phone?`,
+`preferred_contact` (`Email`/`Phone`/`WhatsApp`), `consent: true`, `attribution{}`,
+plus anti-spam fields `form_started_at` (ms epoch), `company_website` (honeypot, must be empty), `turnstile_token?`.
+
+| route | extra fields |
+|---|---|
+| `growth` | `service_type`, `requirement`, `budget_range`, `timeline`, `brief?` |
+| `creative` | `service_type`, `requirement`, `budget_range`, `timeline`, `brief` (≥ 20 chars) |
+| `audit` | `instagram_handle`, `audit_run_id?` (from `/api/audit`), `wants_consultation`, `brief?` |
+
+Allowed values for the enums live in [`src/lib/leads/schema.ts`](../src/lib/leads/schema.ts). The forms import the same schema.
+
+Responses: `201 {ok:true, enquiryId, route}` · `422` field errors · `400` spam/captcha · `403` cross-origin ·
+`413` too large · `429` rate-limited (with `Retry-After`) · `503` storage not configured · `500`.
+
+Errors always look like `{ ok:false, error:{ code, message, fields? } }`.
+
+### `POST /api/audit`
+
+`{ profile: "instagram.com/brand" | "@brand", consent: true, form_started_at, company_website, turnstile_token? }`
+
+Returns one of:
+- `{ status: "limited" | "assessed", verdict, auditRunId }`: automated verdict from public data.
+- `{ status: "manual_review", verdict, auditRunId }`: no automated access, so nothing is scored (MVP fallback).
+- `{ status: "ineligible", message, auditRunId }`: the profile is missing, private, or a personal account.
+
+## Request pipeline
+
+```
+origin check → rate limit (per IP) → size-capped JSON parse → Zod validation
+→ honeypot + min fill time → Turnstile (if configured) → store → notify owner → 201
+```
+
+The lead is **stored before** notification. If email fails, the enquiry still exists with
+`notification_status = 'failed'`, so the team can see it in the pipeline view. Conversion events
+fire on the client **only after** the server returns 201.
+
+## Data model (Supabase)
+
+Migration: [`supabase/migrations/0001_leads.sql`](../supabase/migrations/0001_leads.sql)
+
+- `contacts`: one row per email (case-insensitive, `citext unique`).
+- `enquiries`: every submission. Carries route, service, budget, timeline, brief, attribution
+  (source, UTM ×5, page, landing page, referrer), `status` (follow-up: new → contacted → qualified →
+  proposal → won/lost/spam), `owner`, `notification_status`, and the salted IP hash.
+- `audit_runs`: every audit attempt (tracks submissions → valid → assessed, per the wireframe).
+- `submit_enquiry(jsonb)`: atomic upsert-contact + duplicate check + insert.
+  **Duplicate handling:** a repeat on the same route within 30 days is stored with
+  `is_duplicate = true` and `duplicate_of` set. It is never dropped, and the email subject is prefixed `[Repeat]`.
+- `lead_pipeline`: team-facing view (open it in the Supabase table editor).
+- `purge_expired(audit_days, spam_days)`: retention. Schedule with pg_cron.
+- RLS is on with no policies, so only the server's service-role key can read or write. The anon key exposes nothing.
+
+## Security & privacy
+
+- Zod validation on the server is the single source of truth. Client validation reuses the same schema.
+- Same-origin check on POSTs. Body size caps (32 KB enquiries, 4 KB audit).
+- Honeypot, a 3-second minimum fill time (1 s for the one-field audit), and optional Cloudflare Turnstile (fails closed).
+- In-memory sliding-window rate limits: 5 enquiries / 10 min and 10 audits / hour per IP.
+  This is per instance, so on serverless it is best effort. Swap in Upstash Redis behind `RateLimiter` if abuse appears.
+- Raw IPs are never stored, only `sha256(salt:ip)`.
+- Owner emails HTML-escape all input and strip newlines from the subject.
+- Security headers (HSTS, nosniff, frame-deny, referrer, permissions) are set in `next.config.ts`.
+- Secrets are server-only (`import "server-only"` guards). Nothing secret is `NEXT_PUBLIC_`.
+
+## 9X Audit: how it stays honest
+
+Source: Meta's **Instagram Graph API, Business Discovery**. NNUTS' own Instagram professional
+account (connected to a Meta app) can read the *public* fields of other **Business/Creator** accounts:
+bio, website, follower and media counts, and recent posts with public like and comment counts.
+
+| Dimension | Automated? | Basis |
+|---|---|---|
+| Profile Optimisation | ✅ | name, bio, website, picture present |
+| Consistency | ✅ | posts per week over the last 90 days |
+| Content Strategy | ✅ | format mix, Reels share, caption use (structure only, not quality) |
+| Engagement Signals | ✅ when likes are visible | public (likes + comments) / followers |
+| Positioning, Visual Identity, Content Quality, Conversion Readiness | ❌ | need human review, shown as "Not assessed" |
+| Growth Opportunities | output | built from the findings |
+
+- Reach, saves, demographics and conversions are private and **never inferred**.
+- An **overall score is published only when ≥ 6 of 8 dimensions are assessed**. Automated data covers at most 4,
+  so the automated verdict is always *limited*: per-dimension results, up to 3 strengths, 3 opportunities and next steps.
+- Strengths are never padded. A weak profile can get zero strengths.
+- Without Meta credentials, or when rate-limited, the audit returns `manual_review` (the brief's MVP fallback).
+- Verdicts are cached per handle for 6 hours to protect the Graph API quota.
+
+> ⚠ **The rubric is a draft.** All thresholds in [`src/lib/audit/rubric.ts`](../src/lib/audit/rubric.ts) need
+> NNUTS approval after the feasibility review, as the brief requires.
+
+## Setup
+
+1. Copy `.env.example` → `.env.local`. With nothing filled in, dev works: leads go to `./.data/leads.json`,
+   emails are disabled, and the audit runs in manual-review mode.
+2. **Supabase:** create a project, run `supabase/migrations/0001_leads.sql` in the SQL editor, then set
+   `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`. In production the API returns 503 without them, rather than lose leads.
+3. **Resend:** verify the sending domain, then set `RESEND_API_KEY`, `NOTIFY_FROM` and `OWNER_*_EMAIL` per route.
+4. **Turnstile (recommended):** create a widget, then set `TURNSTILE_SECRET_KEY` + `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+5. **9X automated audit (optional):** create a Meta app, connect NNUTS' Instagram professional account,
+   get a long-lived token with `instagram_basic` and `pages_read_engagement` (and App Review for business discovery),
+   then set `META_GRAPH_ACCESS_TOKEN` + `META_IG_BUSINESS_ACCOUNT_ID`.
+6. **Retention:** enable pg_cron in Supabase, then run
+   `select cron.schedule('purge', '0 3 * * *', $$select purge_expired(90, 30)$$);`
+
+```
+npm install
+npm run dev        # http://localhost:3000/api/health
+npm test           # unit tests
+npm run typecheck
+npm run build
+```
+
+## Analytics
+
+[`src/lib/analytics/events.ts`](../src/lib/analytics/events.ts) defines the brief's conversion events and a `track()`
+helper that pushes to the GTM `dataLayer`. GA4 is configured inside GTM. `postEnquiry()` in
+[`src/lib/leads/client.ts`](../src/lib/leads/client.ts) fires `growth_enquiry` / `creative_project_enquiry` /
+`detailed_audit_requested` after a confirmed 201. It also attaches UTM, landing page and referrer captured on
+the first page view. Events never contain personal data.
+
+## Not built yet / decisions pending
+
+- **CMS** (projects, services, testimonials, team, SEO) is not chosen yet; that's a frontend-phase decision.
+- **Booking** (`consultation_booked`): needs a choice of Cal.com or Calendly, then a webhook into `enquiries.status`.
+- **WhatsApp** contact channel: needs the business number.
+- **Budget bands** in `schema.ts` are placeholders (₹). Confirm currency and ranges.
+- **CRM:** Supabase is the system of record now. A HubSpot or other CRM sync can hang off `submitEnquiry()`.

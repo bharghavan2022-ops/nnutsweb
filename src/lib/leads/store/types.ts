@@ -1,0 +1,60 @@
+import type { EnquiryRoute } from "../schema";
+
+/** Flat record handed to storage — matches the `submit_enquiry(p jsonb)` SQL contract. */
+export interface EnquiryRecord {
+  route: EnquiryRoute;
+  name: string;
+  email: string;
+  phone?: string;
+  brand?: string;
+  service_type?: string;
+  requirement?: string;
+  budget_range?: string;
+  timeline?: string;
+  brief?: string;
+  preferred_contact?: string;
+  instagram_handle?: string;
+  audit_run_id?: string;
+  consent_at: string;
+  source?: string;
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_term?: string;
+  utm_content?: string;
+  page_path?: string;
+  landing_page?: string;
+  referrer?: string;
+  owner?: string;
+  notification_status: "pending" | "disabled";
+  ip_hash?: string | null;
+  user_agent?: string;
+}
+
+export interface SubmitResult {
+  enquiry_id: string;
+  contact_id: string;
+  is_duplicate: boolean;
+  duplicate_of: string | null;
+}
+
+export interface AuditRunRecord {
+  handle: string;
+  mode: "automated" | "manual";
+  status: "assessed" | "limited" | "not_found" | "ineligible" | "manual_review" | "error";
+  assessed_count: number;
+  overall_score: number | null;
+  result: unknown;
+  ip_hash?: string | null;
+}
+
+export interface LeadStore {
+  readonly kind: "supabase" | "file";
+  submitEnquiry(record: EnquiryRecord): Promise<SubmitResult>;
+  setNotificationStatus(enquiryId: string, status: "sent" | "failed" | "disabled"): Promise<void>;
+  saveAuditRun(run: AuditRunRecord): Promise<{ id: string }>;
+  auditRunExists(id: string): Promise<boolean>;
+  ping(): Promise<boolean>;
+}
+
+export class StoreUnavailableError extends Error {}
