@@ -34,6 +34,11 @@ export function SiteFooter() {
                     </Link>
                   </li>
                 ))}
+                <li>
+                  <Link className="link-underline hit-area text-paper/85 hover:text-paper" href="/blog">
+                    Journal
+                  </Link>
+                </li>
               </ul>
             </div>
             <div>
