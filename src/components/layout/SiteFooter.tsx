@@ -29,7 +29,7 @@ export function SiteFooter() {
               <ul className="mt-5 space-y-3">
                 {site.nav.map((n) => (
                   <li key={n.href}>
-                    <Link className="link-underline text-paper/85 hover:text-paper" href={n.href}>
+                    <Link className="link-underline hit-area text-paper/85 hover:text-paper" href={n.href}>
                       {n.label}
                     </Link>
                   </li>
@@ -41,7 +41,7 @@ export function SiteFooter() {
               <ul className="mt-5 space-y-3">
                 {solutions.map((s) => (
                   <li key={s.slug}>
-                    <Link className="link-underline text-paper/85 hover:text-paper" href={`/solutions/${s.slug}`}>
+                    <Link className="link-underline hit-area text-paper/85 hover:text-paper" href={`/solutions/${s.slug}`}>
                       {s.title}
                     </Link>
                   </li>
@@ -54,22 +54,22 @@ export function SiteFooter() {
                 <ul className="mt-5 space-y-3 text-paper/85">
                   {contact.email && (
                     <li>
-                      <a className="link-underline hover:text-paper" href={`mailto:${contact.email}`}>{contact.email}</a>
+                      <a className="link-underline hit-area hover:text-paper" href={`mailto:${contact.email}`}>{contact.email}</a>
                     </li>
                   )}
                   {contact.phone && (
                     <li>
-                      <a className="link-underline hover:text-paper" href={`tel:${contact.phone.replace(/\s/g, "")}`}>{contact.phone}</a>
+                      <a className="link-underline hit-area hover:text-paper" href={`tel:${contact.phone.replace(/\s/g, "")}`}>{contact.phone}</a>
                     </li>
                   )}
                   {contact.whatsapp && (
                     <li>
-                      <a className="link-underline hover:text-paper" href={`https://wa.me/${contact.whatsapp}`} rel="noopener" target="_blank">WhatsApp</a>
+                      <a className="link-underline hit-area hover:text-paper" href={`https://wa.me/${contact.whatsapp}`} rel="noopener" target="_blank">WhatsApp</a>
                     </li>
                   )}
                   {contact.socials.map((s) => (
                     <li key={s.href}>
-                      <a className="link-underline hover:text-paper" href={s.href} rel="noopener" target="_blank">{s.label}</a>
+                      <a className="link-underline hit-area hover:text-paper" href={s.href} rel="noopener" target="_blank">{s.label}</a>
                     </li>
                   ))}
                 </ul>
@@ -84,7 +84,7 @@ export function SiteFooter() {
         <div className="mt-20 flex flex-col gap-6 border-t border-line-dark pt-8 text-sm text-muted-dark md:flex-row md:items-center md:justify-between">
           <span>{site.name}</span>
           <div className="flex flex-wrap gap-x-8 gap-y-2">
-            <Link href="/privacy" className="link-underline hover:text-paper">Privacy</Link>
+            <Link href="/privacy" className="link-underline hit-area hover:text-paper">Privacy</Link>
             <span>© {new Date().getFullYear()} {site.name}</span>
           </div>
         </div>

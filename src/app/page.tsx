@@ -174,7 +174,7 @@ export default function Home() {
             <Reveal delay={120} className="col-span-12 flex items-end lg:col-span-5 lg:col-start-8">
               <div className="w-full">
                 <AuditEntry />
-                <Link href="/9x-audit" className="link-underline mt-2 inline-block text-sm text-muted-dark hover:text-paper">
+                <Link href="/9x-audit" className="link-underline hit-area mt-2 inline-block text-sm text-muted-dark hover:text-paper">
                   How the audit works
                 </Link>
               </div>

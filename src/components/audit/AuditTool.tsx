@@ -115,7 +115,7 @@ export function AuditTool() {
                 A member of the team reviews all nine areas by hand — including visual identity, content quality and
                 positioning, which no automated tool can judge — and sends you a written audit.
               </p>
-              <button type="button" onClick={reset} className="link-underline mt-8 text-sm text-muted hover:text-ink">
+              <button type="button" onClick={reset} className="link-underline hit-area mt-8 text-sm text-muted hover:text-ink">
                 Audit a different profile
               </button>
             </div>
@@ -152,7 +152,7 @@ export function AuditTool() {
           }}
           aria-invalid={Boolean(fieldError)}
           aria-describedby={fieldError ? "audit-profile-error" : "audit-profile-hint"}
-          className="h-16 min-w-0 flex-1 rounded-full border border-ink/25 bg-paper px-7 text-lg focus:border-ink focus:outline-none aria-[invalid=true]:border-error"
+          className="h-16 min-w-0 rounded-full sm:flex-1 border border-ink/25 bg-paper px-7 text-lg focus:border-ink focus:outline-none aria-[invalid=true]:border-error"
         />
         <button type="submit" disabled={loading} className={buttonClasses("primary", "lg", "h-16!")}>
           {loading ? "Running…" : "Run audit"} {!loading && <Arrow />}

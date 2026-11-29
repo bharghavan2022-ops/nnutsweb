@@ -77,7 +77,7 @@ export default async function ProjectPage({ params }: Props) {
       {/* Title */}
       <header className="container-x pb-12 pt-10 md:pb-16 md:pt-20">
         <nav aria-label="Breadcrumb" className="eyebrow flex flex-wrap items-center gap-3 text-muted">
-          <Link href="/work" className="link-underline hover:text-ink">Work</Link>
+          <Link href="/work" className="link-underline hit-area hover:text-ink">Work</Link>
           <span aria-hidden>/</span>
           <span>{project.industry}</span>
           {project.placeholder && <PlaceholderTag className="ml-2" />}

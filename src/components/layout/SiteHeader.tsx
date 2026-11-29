@@ -63,7 +63,8 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <Link href="/contact" className={buttonClasses("primary", "md", "hidden sm:inline-flex")}>
+          {/* Shown from 360px up (fits on one line); on the narrowest phones the menu carries both CTAs. */}
+          <Link href="/contact" className={buttonClasses("primary", "md", "whitespace-nowrap max-[359px]:hidden")}>
             Let&rsquo;s Talk <Arrow />
           </Link>
           <button

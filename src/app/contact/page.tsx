@@ -81,8 +81,17 @@ export default async function ContactPage({ searchParams }: Props) {
               );
             })}
           </nav>
+        </div>
 
-          <div className="mt-10 border-t border-line pt-8">
+        {/* Form comes straight after the route choice on phones; on desktop it sits beside both left blocks. */}
+        <div className="col-span-12 lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1">
+          <h2 className="sr-only">{ROUTES[type].title}</h2>
+          {/* key resets form state when switching route */}
+          <EnquiryForm key={type} route={type} defaults={{ service_type: service }} source={source} />
+        </div>
+
+        <div className="col-span-12 lg:col-span-5 lg:row-start-2">
+          <div className="border-t border-line pt-8">
             <p className="eyebrow text-muted">Wondering about your Instagram?</p>
             <Link href="/9x-audit" className="group mt-3 flex items-center gap-3 text-lg font-medium">
               Run the free 9X Audit first <Arrow />
@@ -95,7 +104,7 @@ export default async function ContactPage({ searchParams }: Props) {
                 <div key={c.label} className="flex justify-between gap-4">
                   <dt className="text-muted">{c.label}</dt>
                   <dd className="text-right">
-                    <a href={c.href} className="link-underline">{c.value}</a>
+                    <a href={c.href} className="link-underline hit-area">{c.value}</a>
                   </dd>
                 </div>
               ))}
@@ -109,12 +118,6 @@ export default async function ContactPage({ searchParams }: Props) {
               )}
             </dl>
           )}
-        </div>
-
-        <div className="col-span-12 lg:col-span-6 lg:col-start-7">
-          <h2 className="sr-only">{ROUTES[type].title}</h2>
-          {/* key resets form state when switching route */}
-          <EnquiryForm key={type} route={type} defaults={{ service_type: service }} source={source} />
         </div>
       </div>
     </section>

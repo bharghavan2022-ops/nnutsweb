@@ -41,7 +41,7 @@ export function AuditEntry() {
           }}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? "audit-entry-error" : undefined}
-          className="h-14 min-w-0 flex-1 rounded-full border border-line-dark bg-transparent px-6 text-lg text-paper placeholder:text-paper/35 focus:border-paper focus:outline-none"
+          className="h-14 min-w-0 rounded-full sm:flex-1 border border-line-dark bg-transparent px-6 text-lg text-paper placeholder:text-paper/35 focus:border-paper focus:outline-none"
         />
         <button type="submit" className={buttonClasses("inverse", "lg")}>
           Run the audit <Arrow />
