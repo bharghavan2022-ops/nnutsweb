@@ -26,6 +26,8 @@ const legacyRedirects = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // AVIF first (smallest), WebP fallback for browsers without AVIF.
+  images: { formats: ["image/avif", "image/webp"] },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -1,11 +1,12 @@
-"use client";
-
-import { useEffect, useRef, type ElementType, type ReactNode } from "react";
+import type { CSSProperties, ElementType, ReactNode } from "react";
 
 /**
- * Fades content up as it enters the viewport.
- * Server-rendered HTML is fully visible; only after hydration do below-the-fold
- * elements opt into the animation, so no-JS and reduced-motion users see everything.
+ * Marks content to fade up as it scrolls into view.
+ *
+ * This is a plain server-rendered element (no client JS per instance). A single
+ * <RevealObserver/> in the root layout finds every [data-reveal-on-scroll] element and
+ * animates the ones below the fold. Without JS, or with reduced motion, everything
+ * is simply visible.
  */
 export function Reveal({
   as: Tag = "div",
@@ -18,30 +19,12 @@ export function Reveal({
   className?: string;
   children: ReactNode;
 }) {
-  const ref = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.92) return; // already on screen: don't hide it
-
-    el.dataset.reveal = "pending";
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          el.dataset.reveal = "shown";
-          io.disconnect();
-        }
-      },
-      { rootMargin: "0px 0px -8% 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
   return (
-    <Tag ref={ref} className={className} style={delay ? ({ "--reveal-delay": `${delay}ms` } as React.CSSProperties) : undefined}>
+    <Tag
+      data-reveal-on-scroll=""
+      className={className}
+      style={delay ? ({ "--reveal-delay": `${delay}ms` } as CSSProperties) : undefined}
+    >
       {children}
     </Tag>
   );

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Analytics } from "@/components/analytics/Analytics";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { RevealObserver } from "@/components/ui/RevealObserver";
 import { site } from "@/content/site";
 import "./globals.css";
 
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <SiteHeader />
         <main id="main">{children}</main>
         <SiteFooter />
+        <RevealObserver />
         <Analytics />
       </body>
     </html>

@@ -37,7 +37,15 @@ export function MediaFrame({
   if (media.kind === "image") {
     return (
       <div className={`relative overflow-hidden bg-paper-2 ${className}`} style={{ aspectRatio: ratio }}>
-        <Image src={media.src} alt={media.alt} fill sizes={sizes} priority={priority} className={`object-cover ${zoom}`} />
+        {/* Next 16 deprecated `priority`; eager + high fetch priority is the recommended LCP hint. */}
+        <Image
+          src={media.src}
+          alt={media.alt}
+          fill
+          sizes={sizes}
+          {...(priority ? { loading: "eager" as const, fetchPriority: "high" as const } : {})}
+          className={`object-cover ${zoom}`}
+        />
       </div>
     );
   }

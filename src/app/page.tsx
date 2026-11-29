@@ -9,12 +9,16 @@ import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { ProjectCard } from "@/components/work/ProjectCard";
 import { clients, stats, testimonials } from "@/content/proof";
-import { featuredProjects } from "@/content/projects";
+import { featuredProjects, visibleProjects } from "@/content/projects";
 import { site } from "@/content/site";
 import { problems, solutions } from "@/content/solutions";
 
 export default function Home() {
   const featured = featuredProjects().filter((p) => site.showPlaceholders || !p.placeholder);
+  const shownInFeatured = new Set(featured.slice(0, 4).map((p) => p.slug));
+  const heroWork = visibleProjects(site.showPlaceholders)
+    .filter((p) => !shownInFeatured.has(p.slug) && (p.cover ?? p.hero).kind !== "placeholder")
+    .slice(0, 4);
   // Unconfirmed stats appear only in review mode; at launch only confirmed ones remain.
   const shownStats = stats.filter((s) => s.confirmed || site.showPlaceholders);
 
@@ -39,9 +43,22 @@ export default function Home() {
             </div>
           </div>
         </div>
-        <Reveal className="mt-14 md:mt-20">
-          <MediaFrame media={{ kind: "placeholder", label: "Showreel", tone: "ink" }} aspect="21/9" priority className="max-md:aspect-[4/5]!" />
-        </Reveal>
+        {/* Real work up front. Featured Work below shows the other four, so the homepage covers all eight. */}
+        <ul aria-label="Recent work" className="mt-14 grid grid-cols-2 gap-2 md:mt-20 md:grid-cols-4 md:gap-3">
+          {heroWork.map((p, i) => (
+            <li key={p.slug}>
+              <Link href={`/work/${p.slug}`} className="group block">
+                <MediaFrame
+                  media={p.cover ?? p.hero}
+                  priority={i < 2}
+                  hoverZoom
+                  sizes="(min-width: 768px) 25vw, 50vw"
+                />
+                <span className="sr-only">{p.title} case study</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* 02 — Problems we solve */}
