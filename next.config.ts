@@ -14,6 +14,7 @@ const securityHeaders = [
  */
 const legacyRedirects = [
   ["/about-us", "/about"],
+  ["/privacy-policy", "/privacy"],
   ["/work/baseline", "/work/green-tree-immigration"],
   ["/work/tera-design", "/work/arusuvai-arasu"],
   ["/work/soru", "/work/homeflix"],
