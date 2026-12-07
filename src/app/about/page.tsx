@@ -5,7 +5,6 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { aboutFaqs } from "@/content/faqs";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumb, faqPage, graph, webPage } from "@/lib/seo/schema";
-import { MediaFrame } from "@/components/ui/MediaFrame";
 import { PlaceholderTag } from "@/components/ui/Placeholder";
 import { Reveal } from "@/components/ui/Reveal";
 import { crewIntro, team } from "@/content/proof";
@@ -80,11 +79,19 @@ export default function AboutPage() {
               )}
             </div>
           </div>
-          {site.showPlaceholders && (
-            <Reveal className="mt-16">
-              <MediaFrame media={{ kind: "placeholder", label: "Studio / team photography", tone: "sand" }} aspect="21/9" className="max-md:aspect-[4/3]!" />
-            </Reveal>
-          )}
+          <Reveal className="mt-16 grid-12">
+            <figure className="col-span-12 md:col-span-6 md:col-start-4">
+              <Image
+                src="/team/crew.jpg"
+                alt="Seven members of the NNUTS crew standing together in a bright, marble-floored atrium"
+                width={554}
+                height={554}
+                sizes="(min-width: 768px) 50vw, 100vw"
+                className="aspect-square w-full object-cover"
+              />
+              <figcaption className="mt-3 text-sm text-muted">The NNUTS crew.</figcaption>
+            </figure>
+          </Reveal>
         </div>
       </section>
 
