@@ -21,9 +21,22 @@ export const site = {
   name: "NNUTS Media",
   shortName: "NNUTS",
   url: siteOrigin(),
-  /** DRAFT positioning — the brief requires the key headline to be approved. */
+  /** Homepage <title> (under 60 characters). */
+  homeTitle: "NNUTS Media — Growth Marketing & Creative Agency in Chennai",
+
+  /** Meta description / entity summary (kept under 160 characters). DRAFT positioning — the brief requires the headline to be approved. */
   description:
-    "NNUTS Media is a Chennai-based growth marketing and creative partner: social media and performance marketing, video and creative production, and branding & design.",
+    "NNUTS Media is a Chennai growth marketing and creative agency: social media and campaigns, commercials and brand films, and branding and packaging design.",
+
+  /**
+   * One plain-language definition, reused verbatim on the homepage, About page, llms.txt and in structured data,
+   * so people, search engines and AI systems all read the same description of the company.
+   * Only facts already published on nnutsmedia.com: no founding year, team size or client counts.
+   */
+  definition:
+    "NNUTS Media is a growth marketing and creative agency in Nungambakkam, Chennai, India. We plan and run social media and campaigns, produce commercials, brand films and product shoots, and design brand identities and packaging for businesses.",
+  /** Short brand alias seen in the wild; helps entity matching. */
+  alternateName: "NNUTS",
 
   /**
    * Show tagged placeholders for unapproved content (projects, clients, results).

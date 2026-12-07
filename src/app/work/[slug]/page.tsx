@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TrackOnMount } from "@/components/analytics/Analytics";
 import { CtaBand } from "@/components/sections/CtaBand";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { Arrow } from "@/components/ui/Button";
 import { MediaFrame } from "@/components/ui/MediaFrame";
 import { PlaceholderTag } from "@/components/ui/Placeholder";
@@ -11,6 +12,8 @@ import { ProjectCard } from "@/components/work/ProjectCard";
 import { getProject, relatedProjects, visibleProjects, type Media } from "@/content/projects";
 import { site } from "@/content/site";
 import { getSolution } from "@/content/solutions";
+import { caseStudyDescription, pageMetadata } from "@/lib/seo/metadata";
+import { breadcrumb, graph, ids, webPage } from "@/lib/seo/schema";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -29,23 +32,17 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = getProject((await params).slug);
   if (!project) return {};
-  const title = `${project.title} — ${project.industry} case study`;
   const share = project.cover ?? project.hero;
-  return {
-    title,
-    description: project.summary,
-    alternates: { canonical: `/work/${project.slug}` },
-    openGraph: {
-      title,
-      description: project.summary,
-      type: "article",
-      ...(share.kind === "image" ? { images: [{ url: share.src, width: share.width, height: share.height, alt: share.alt }] } : {}),
-    },
+  return pageMetadata({
+    title: `${project.title}: ${project.industry} Case Study`,
+    description: caseStudyDescription(project.summary, project.industry),
+    path: `/work/${project.slug}`,
+    type: "article",
+    ...(share.kind === "image" ? { image: { url: share.src, width: share.width, height: share.height, alt: share.alt } } : {}),
     // Placeholder stories must never be indexed.
-    ...(project.placeholder ? { robots: { index: false, follow: false } } : {}),
-  };
+    ...(project.placeholder ? { index: false } : {}),
+  });
 }
-
 export default async function ProjectPage({ params }: Props) {
   const project = getProject((await params).slug);
   if (!project || (project.placeholder && !site.showPlaceholders)) notFound();
@@ -55,24 +52,28 @@ export default async function ProjectPage({ params }: Props) {
   const route = solution.enquiry.route;
   const { outcome } = project;
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "CreativeWork",
-    name: `${project.title} — ${project.industry} case study`,
-    description: project.summary,
-    genre: project.categories,
-    about: project.client,
-    locationCreated: project.location,
-    creator: { "@type": "Organization", name: site.name, url: site.url },
-    url: `${site.url}/work/${project.slug}`,
-  };
-
+  const path = `/work/${project.slug}`;
+  const description = caseStudyDescription(project.summary, project.industry);
+  const jsonLd = graph(
+    webPage(path, { name: `${project.title}: ${project.industry} case study`, description, breadcrumb: true }),
+    breadcrumb(path, [{ name: "Work", path: "/work" }, { name: project.title, path }]),
+    {
+      "@type": "CreativeWork",
+      "@id": `${site.url}${path}#work`,
+      name: `${project.title}: ${project.industry} case study`,
+      description: project.summary,
+      genre: project.categories,
+      about: { "@type": "Organization", name: project.client },
+      locationCreated: project.location,
+      creator: { "@id": ids.organization },
+      mainEntityOfPage: { "@id": ids.page(path) },
+      url: `${site.url}${path}`,
+    },
+  );
   return (
     <article>
       <TrackOnMount event="project_view" params={{ project: project.slug, solution: project.solution }} />
-      {!project.placeholder && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      )}
+      {!project.placeholder && <JsonLd data={jsonLd} />}
 
       {/* Title */}
       <header className="container-x pb-12 pt-10 md:pb-16 md:pt-20">

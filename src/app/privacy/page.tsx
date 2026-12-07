@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
 import { site } from "@/content/site";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Privacy notice",
-  description: "What NNUTS Media collects through this website, why, and how long it is kept.",
-  alternates: { canonical: "/privacy" },
-};
+  description: "What NNUTS Media collects through this website, why we collect it, how long it is kept, and how to ask us about your information.",
+  path: "/privacy",
+});
 
 /**
  * Describes what the website actually does (see docs/BACKEND.md).

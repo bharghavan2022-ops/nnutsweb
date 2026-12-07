@@ -1,19 +1,26 @@
-import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { breadcrumb, graph, webPage } from "@/lib/seo/schema";
 import { TrackedLink } from "@/components/analytics/Analytics";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { Arrow } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { solutions } from "@/content/solutions";
 
-export const metadata: Metadata = {
-  title: "Solutions",
-  description: "Growth & Marketing, Creative Production, and Branding & Design — three disciplines run by one team.",
-  alternates: { canonical: "/solutions" },
-};
+const DESCRIPTION =
+  "Growth and marketing, creative production, and branding and design: three disciplines run by one Chennai team, so strategy, content and brand pull the same way.";
+
+export const metadata = pageMetadata({ title: "Growth, Creative & Branding Services", description: DESCRIPTION, path: "/solutions" });
 
 export default function SolutionsPage() {
   return (
     <>
+      <JsonLd
+        data={graph(
+          webPage("/solutions", { name: "Growth, creative and branding services", description: DESCRIPTION, type: "CollectionPage", breadcrumb: true }),
+          breadcrumb("/solutions", [{ name: "Solutions", path: "/solutions" }]),
+        )}
+      />
       <section className="container-x pb-16 pt-10 md:pb-24 md:pt-20">
         <div className="grid-12 gap-y-8">
           <p className="eyebrow col-span-12 text-muted md:col-span-3">Solutions</p>

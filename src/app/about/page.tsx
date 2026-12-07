@@ -1,16 +1,19 @@
-import type { Metadata } from "next";
 import { CtaBand } from "@/components/sections/CtaBand";
+import { FaqSection } from "@/components/sections/FaqSection";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { aboutFaqs } from "@/content/faqs";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { breadcrumb, faqPage, graph, webPage } from "@/lib/seo/schema";
 import { MediaFrame } from "@/components/ui/MediaFrame";
 import { PlaceholderTag } from "@/components/ui/Placeholder";
 import { Reveal } from "@/components/ui/Reveal";
 import { crewIntro, team } from "@/content/proof";
 import { site } from "@/content/site";
 
-export const metadata: Metadata = {
-  title: "About",
-  description: "Meet the NNUTS crew: a Chennai team of strategists, designers and filmmakers for brands that don't like being ignored.",
-  alternates: { canonical: "/about" },
-};
+const DESCRIPTION =
+  "Meet NNUTS Media, a Chennai growth marketing and creative agency: the crew of strategists, designers and filmmakers, how we work and what we believe.";
+
+export const metadata = pageMetadata({ absoluteTitle: "About NNUTS Media — Chennai Growth & Creative Agency", description: DESCRIPTION, path: "/about" });
 
 /** Principles in NNUTS' own voice (phrases from nnutsmedia.com) — DRAFT for NNUTS to approve. */
 const principles = [
@@ -30,6 +33,13 @@ const process = [
 export default function AboutPage() {
   return (
     <>
+      <JsonLd
+        data={graph(
+          webPage("/about", { name: `About ${site.name}`, description: DESCRIPTION, type: "AboutPage", about: true, breadcrumb: true }),
+          breadcrumb("/about", [{ name: "About", path: "/about" }]),
+          faqPage("/about", aboutFaqs),
+        )}
+      />
       <section className="container-x pb-20 pt-10 md:pb-28 md:pt-20">
         <p className="eyebrow text-muted">About {site.name}</p>
         <h1 className="mt-8 max-w-[20ch] text-display font-semibold">
@@ -132,6 +142,8 @@ export default function AboutPage() {
           </ul>
         </div>
       </section>
+
+      <FaqSection eyebrow="About NNUTS Media" faqs={aboutFaqs} />
 
       <CtaBand
         eyebrow="Work with us"

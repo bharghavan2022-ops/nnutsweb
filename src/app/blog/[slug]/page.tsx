@@ -3,11 +3,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CtaBand } from "@/components/sections/CtaBand";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { Arrow } from "@/components/ui/Button";
 import { PlaceholderTag } from "@/components/ui/Placeholder";
 import { getPost, posts, type PostBlock } from "@/content/posts";
+import { getSolution } from "@/content/solutions";
 import { site } from "@/content/site";
 import { formatDate } from "@/lib/format-date";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { blogPosting, breadcrumb, graph, webPage } from "@/lib/seo/schema";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -20,20 +24,15 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = getPost((await params).slug);
   if (!post) return {};
-  return {
-    title: post.title,
-    description: post.excerpt,
-    alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: {
-      title: post.title,
-      description: post.excerpt,
-      type: "article",
-      publishedTime: post.published,
-      images: [{ url: post.cover.src, width: post.cover.width, height: post.cover.height }],
-    },
-  };
+  return pageMetadata({
+    absoluteTitle: post.seoTitle,
+    description: post.description,
+    path: `/blog/${post.slug}`,
+    type: "article",
+    publishedTime: post.published,
+    image: { url: post.cover.src, width: post.cover.width, height: post.cover.height, alt: post.cover.alt },
+  });
 }
-
 function Block({ block }: { block: PostBlock }) {
   switch (block.type) {
     case "h2":
@@ -74,23 +73,17 @@ export default async function PostPage({ params }: Props) {
   if (!post) notFound();
 
   const more = posts.filter((p) => p.slug !== post.slug).slice(0, 2);
-  const url = `${site.url}/blog/${post.slug}`;
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: post.title,
-    description: post.excerpt,
-    datePublished: post.published,
-    image: `${site.url}${post.cover.src}`,
-    author: { "@type": "Organization", name: site.name, url: site.url },
-    publisher: { "@type": "Organization", name: site.name, url: site.url },
-    mainEntityOfPage: url,
-    url,
-  };
-
+  const path = `/blog/${post.slug}`;
+  const service = getSolution(post.service)!;
   return (
     <article>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd
+        data={graph(
+          webPage(path, { name: post.title, description: post.description, breadcrumb: true, datePublished: post.published, image: `${site.url}${post.cover.src}` }),
+          breadcrumb(path, [{ name: "Journal", path: "/blog" }, { name: post.title, path }]),
+          blogPosting(post),
+        )}
+      />
 
       <header className="container-x pb-12 pt-10 md:pb-16 md:pt-20">
         <nav aria-label="Breadcrumb" className="eyebrow flex flex-wrap items-center gap-3 text-muted">
@@ -105,13 +98,17 @@ export default async function PostPage({ params }: Props) {
           <span aria-hidden>·</span>
           <span>{post.readingMinutes} min read</span>
         </p>
+        <p className="mt-10 max-w-[62ch] border-l-2 border-signal pl-5 text-lead">
+          <span className="eyebrow mb-2 block text-muted">In short</span>
+          {post.summary}
+        </p>
       </header>
 
       <div className="container-x">
         <div className="mx-auto max-w-5xl bg-paper-2">
           <Image
             src={post.cover.src}
-            alt=""
+            alt={post.cover.alt}
             width={post.cover.width}
             height={post.cover.height}
             loading="eager"
@@ -127,6 +124,13 @@ export default async function PostPage({ params }: Props) {
           {post.body.map((b, i) => (
             <Block key={i} block={b} />
           ))}
+          <aside className="mt-16 border-t border-ink pt-6">
+            <p className="eyebrow text-muted">Related service</p>
+            <Link href={`/solutions/${service.slug}`} className="group mt-3 flex items-center gap-3 text-xl font-semibold tracking-[-0.02em]">
+              {service.title} <Arrow />
+            </Link>
+            <p className="mt-2 text-base text-muted">{service.short}</p>
+          </aside>
         </div>
       </div>
 

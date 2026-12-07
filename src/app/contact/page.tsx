@@ -1,15 +1,16 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { breadcrumb, graph, webPage } from "@/lib/seo/schema";
 import { Arrow } from "@/components/ui/Button";
 import { formatAddress, site } from "@/content/site";
 import { CREATIVE_SERVICES, GROWTH_SERVICES } from "@/lib/leads/schema";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Start a conversation with NNUTS Media — a growth consultation or a creative project brief.",
-  alternates: { canonical: "/contact" },
-};
+const DESCRIPTION =
+  "Contact NNUTS Media in Chennai: choose a growth consultation for ongoing marketing or a creative project brief for a defined piece of work.";
+
+export const metadata = pageMetadata({ title: "Start a Growth or Creative Project", description: DESCRIPTION, path: "/contact" });
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -44,6 +45,12 @@ export default async function ContactPage({ searchParams }: Props) {
 
   return (
     <section className="container-x pb-24 pt-10 md:pb-32 md:pt-20">
+      <JsonLd
+        data={graph(
+          webPage("/contact", { name: "Contact NNUTS Media", description: DESCRIPTION, type: "ContactPage", about: true, breadcrumb: true }),
+          breadcrumb("/contact", [{ name: "Contact", path: "/contact" }]),
+        )}
+      />
       <div className="grid-12 gap-y-14">
         <div className="col-span-12 lg:col-span-5">
           <p className="eyebrow text-muted">Contact</p>

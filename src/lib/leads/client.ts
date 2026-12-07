@@ -1,6 +1,7 @@
 "use client";
 
 import { ENQUIRY_EVENT, track } from "@/lib/analytics/events";
+import { classifyTraffic } from "@/lib/analytics/referrer";
 import type { EnquiryInput } from "./schema";
 
 /**
@@ -22,6 +23,10 @@ export function captureAttribution(): void {
   }
   if (document.referrer && !document.referrer.startsWith(window.location.origin)) data.referrer = document.referrer;
   sessionStorage.setItem(KEY, JSON.stringify(data));
+
+  // Tell GTM/GA4 how this visit arrived, so AI-assistant referrals can be reported separately.
+  const { channel, source } = classifyTraffic(data.referrer, window.location.hostname, data.utm_source);
+  track("traffic_source", { traffic_channel: channel, traffic_source: source });
 }
 
 export function currentAttribution(source?: string): EnquiryInput["attribution"] {

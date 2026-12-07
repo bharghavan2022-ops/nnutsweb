@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TrackedLink } from "@/components/analytics/Analytics";
 import { CtaBand } from "@/components/sections/CtaBand";
+import { FaqSection } from "@/components/sections/FaqSection";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { Arrow, buttonClasses } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { ProjectCard } from "@/components/work/ProjectCard";
+import { solutionFaqs } from "@/content/faqs";
+import { posts } from "@/content/posts";
 import { visibleProjects } from "@/content/projects";
 import { site } from "@/content/site";
 import { getSolution, solutions } from "@/content/solutions";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { breadcrumb, faqPage, graph, service, webPage } from "@/lib/seo/schema";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -17,12 +24,7 @@ export const generateStaticParams = () => solutions.map((s) => ({ slug: s.slug }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const s = getSolution((await params).slug);
   if (!s) return {};
-  return {
-    title: s.title,
-    description: `${s.headline} ${s.short}`,
-    alternates: { canonical: `/solutions/${s.slug}` },
-    openGraph: { title: `${s.title} — ${site.name}`, description: s.headline },
-  };
+  return pageMetadata({ title: s.seoTitle, description: s.metaDescription, path: `/solutions/${s.slug}` });
 }
 
 export default async function SolutionPage({ params }: Props) {
@@ -35,19 +37,19 @@ export default async function SolutionPage({ params }: Props) {
 
   const enquiryHref = `/contact?type=${s.enquiry.route}${s.enquiry.service ? `&service=${encodeURIComponent(s.enquiry.service)}` : ""}&source=solution-${s.slug}`;
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    name: s.title,
-    description: s.intro,
-    serviceType: s.scope,
-    provider: { "@type": "Organization", name: site.name, url: site.url },
-    url: `${site.url}/solutions/${s.slug}`,
-  };
-
+  const path = `/solutions/${s.slug}`;
+  const faqs = solutionFaqs(s);
+  const journal = posts.filter((p) => p.service === s.slug).slice(0, 2);
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd
+        data={graph(
+          webPage(path, { name: s.seoTitle, description: s.metaDescription, breadcrumb: true }),
+          breadcrumb(path, [{ name: "Solutions", path: "/solutions" }, { name: s.title, path }]),
+          service(s),
+          faqPage(path, faqs),
+        )}
+      />
 
       {/* Hero */}
       <section className="container-x pb-20 pt-10 md:pb-28 md:pt-20">
@@ -133,6 +135,27 @@ export default async function SolutionPage({ params }: Props) {
                 <ProjectCard key={p.slug} project={p} aspect="4/3" />
               ))}
             </div>
+          </div>
+        </section>
+      )}
+
+      <FaqSection eyebrow={`${s.title}: common questions`} faqs={faqs} />
+
+      {journal.length > 0 && (
+        <section className="border-t border-line">
+          <div className="container-x py-20 md:py-28">
+            <h2 className="text-h2 font-semibold">From the journal</h2>
+            <ul className="mt-12 grid gap-10 md:grid-cols-2 md:gap-8">
+              {journal.map((p) => (
+                <li key={p.slug}>
+                  <Link href={`/blog/${p.slug}`} className="group block border-t border-ink pt-5">
+                    <p className="eyebrow text-muted">{p.category}</p>
+                    <h3 className="mt-3 text-h3 font-semibold">{p.title}</h3>
+                    <span className="mt-4 inline-flex items-center gap-3 font-medium">Read <Arrow /></span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       )}

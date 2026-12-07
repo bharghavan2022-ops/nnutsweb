@@ -10,6 +10,10 @@ export interface Solution {
   slug: string;
   index: string;
   title: string;
+  /** Page <title> before the site suffix (keep the total under ~60 characters). */
+  seoTitle: string;
+  /** Meta description, 120–160 characters. */
+  metaDescription: string;
   short: string;
   scope: string[];
   headline: string;
@@ -28,6 +32,9 @@ export const solutions: Solution[] = [
     slug: "growth-marketing",
     index: "01",
     title: "Growth & Marketing",
+    seoTitle: "Growth Marketing Services in Chennai",
+    metaDescription:
+      "Growth marketing in Chennai: strategy, social media management, campaigns and performance consultation, run month after month with monthly reporting.",
     short: "Strategy, social, campaigns and performance consultation.",
     scope: ["Strategy", "Social media", "Campaigns", "Performance consultation"],
     headline: "Attention is easy to buy. Enquiries aren’t.",
@@ -67,6 +74,9 @@ export const solutions: Solution[] = [
     slug: "creative-production",
     index: "02",
     title: "Creative Production",
+    seoTitle: "Commercial & Brand Film Production, Chennai",
+    metaDescription:
+      "Commercials, brand films, product shoots and motion graphics from NNUTS Media in Chennai: concept and pre-production through the shoot, edit and delivery.",
     short: "Commercials, films, product shoots, motion and editing.",
     scope: ["Commercials", "Brand films", "Product shoots", "Motion & editing"],
     headline: "From idea to final cut, done properly.",
@@ -106,6 +116,9 @@ export const solutions: Solution[] = [
     slug: "branding-design",
     index: "03",
     title: "Branding & Design",
+    seoTitle: "Branding & Packaging Design in Chennai",
+    metaDescription:
+      "Brand identity, packaging and campaign design from NNUTS Media in Chennai, with guidelines and templates that keep every touchpoint consistent.",
     short: "Identity, packaging, campaign design and collateral.",
     scope: ["Identity", "Packaging", "Campaign design", "Collateral"],
     headline: "More than a logo. Built to hold up everywhere.",

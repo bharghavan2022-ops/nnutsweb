@@ -1,17 +1,19 @@
-import type { Metadata } from "next";
 import { AuditTool } from "@/components/audit/AuditTool";
+import { FaqSection } from "@/components/sections/FaqSection";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { auditFaqs } from "@/content/faqs";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { breadcrumb, faqPage, graph, webPage } from "@/lib/seo/schema";
 import { Reveal } from "@/components/ui/Reveal";
 import { ProjectCard } from "@/components/work/ProjectCard";
 import { DIMENSIONS } from "@/lib/audit/rubric";
 import { visibleProjects } from "@/content/projects";
 import { site } from "@/content/site";
 
-export const metadata: Metadata = {
-  title: "9X Instagram Audit",
-  description:
-    "Paste your business Instagram for a quick, honest read across nine areas — then request a detailed audit or consultation.",
-  alternates: { canonical: "/9x-audit" },
-};
+const DESCRIPTION =
+  "Paste your business Instagram for an honest first read across nine areas, using public data only. See what we found, what we couldn't see, then go deeper.";
+
+export const metadata = pageMetadata({ title: "9X Instagram Audit: Free First Read", description: DESCRIPTION, path: "/9x-audit" });
 
 const AREA_NOTES: Record<string, string> = {
   positioning: "Is it instantly clear who you are and who you're for?",
@@ -30,6 +32,13 @@ export default function AuditPage() {
 
   return (
     <>
+      <JsonLd
+        data={graph(
+          webPage("/9x-audit", { name: "9X Instagram Audit", description: DESCRIPTION, breadcrumb: true }),
+          breadcrumb("/9x-audit", [{ name: "9X Audit", path: "/9x-audit" }]),
+          faqPage("/9x-audit", auditFaqs),
+        )}
+      />
       <section className="container-x pb-20 pt-10 md:pb-28 md:pt-20">
         <div className="grid-12 gap-y-8">
           <p className="eyebrow col-span-12 text-muted md:col-span-3">The 9X Instagram Audit</p>
@@ -91,6 +100,8 @@ export default function AuditPage() {
           </div>
         </div>
       </section>
+
+      <FaqSection eyebrow="About the audit" faqs={auditFaqs} />
 
       {related.length > 0 && (
         <section className="container-x py-24 md:py-32">

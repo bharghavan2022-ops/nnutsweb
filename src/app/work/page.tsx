@@ -1,18 +1,30 @@
-import type { Metadata } from "next";
 import { CtaBand } from "@/components/sections/CtaBand";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { breadcrumb, graph, webPage } from "@/lib/seo/schema";
 import { WorkIndex } from "@/components/work/WorkIndex";
 import { visibleProjects } from "@/content/projects";
 import { site } from "@/content/site";
 
-export const metadata: Metadata = {
-  title: "Work",
-  description: "Selected projects across marketing campaigns, video production, branding, packaging and digital growth — told as stories, from challenge to outcome.",
-  alternates: { canonical: "/work" },
-};
+const DESCRIPTION =
+  "Selected NNUTS Media projects across marketing campaigns, video production, branding, packaging and digital growth, told as stories from challenge to outcome.";
+
+export const metadata = pageMetadata({ title: "Work: Campaign, Film & Branding Case Studies", description: DESCRIPTION, path: "/work" });
 
 export default function WorkPage() {
+  const projects = visibleProjects(site.showPlaceholders).filter((p) => !p.placeholder);
   return (
     <>
+      <JsonLd
+        data={graph(
+          webPage("/work", { name: "Case studies", description: DESCRIPTION, type: "CollectionPage", breadcrumb: true }),
+          breadcrumb("/work", [{ name: "Work", path: "/work" }]),
+          {
+            "@type": "ItemList",
+            itemListElement: projects.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${site.url}/work/${p.slug}`, name: p.title })),
+          },
+        )}
+      />
       <section className="container-x pb-24 pt-10 md:pb-32 md:pt-20">
         <div className="grid-12 gap-y-8">
           <p className="eyebrow col-span-12 text-muted md:col-span-3">Work</p>

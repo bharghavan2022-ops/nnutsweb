@@ -12,6 +12,11 @@ import { clients, stats, testimonials } from "@/content/proof";
 import { featuredProjects, visibleProjects } from "@/content/projects";
 import { site } from "@/content/site";
 import { problems, solutions } from "@/content/solutions";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { graph, webPage } from "@/lib/seo/schema";
+
+export const metadata = pageMetadata({ absoluteTitle: site.homeTitle, description: site.description, path: "/" });
 
 export default function Home() {
   const featured = featuredProjects().filter((p) => site.showPlaceholders || !p.placeholder);
@@ -24,6 +29,7 @@ export default function Home() {
 
   return (
     <>
+      <JsonLd data={graph(webPage("/", { name: site.homeTitle, description: site.description, about: true }))} />
       {/* 01 — Hero: positioning line + showreel, Explore Work / Let's Talk */}
       <section className="container-x pb-16 pt-10 md:pb-24 md:pt-20">
         <div className="grid-12 gap-y-10">
@@ -59,6 +65,31 @@ export default function Home() {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* In short: one plain definition of the company (same text as About, llms.txt and structured data),
+          with links to each service: the answer to "what does NNUTS Media do?" */}
+      <section className="border-t border-line">
+        <div className="container-x py-14 md:py-20">
+          <div className="grid-12 gap-y-6">
+            <h2 className="eyebrow col-span-12 text-muted md:col-span-3">In short</h2>
+            <div className="col-span-12 md:col-span-9">
+              <p className="max-w-[40ch] text-h3 font-medium">{site.definition}</p>
+              <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-2">
+                {solutions.map((s) => (
+                  <li key={s.slug}>
+                    <Link href={`/solutions/${s.slug}`} className="link-underline hit-area font-medium">
+                      {s.title}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link href="/about" className="link-underline hit-area font-medium">About the crew</Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* 02 — Problems we solve */}

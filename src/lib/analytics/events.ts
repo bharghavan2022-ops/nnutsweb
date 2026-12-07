@@ -11,6 +11,8 @@ export const CONVERSION_EVENTS = [
   "growth_enquiry",
   "creative_project_enquiry",
   "consultation_booked",
+  /** Once per session: how the visit arrived (search, AI assistant, social…). See lib/analytics/referrer.ts. */
+  "traffic_source",
 ] as const;
 
 export type ConversionEvent = (typeof CONVERSION_EVENTS)[number];

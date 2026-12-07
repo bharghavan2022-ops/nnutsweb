@@ -1,22 +1,31 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { CtaBand } from "@/components/sections/CtaBand";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { Reveal } from "@/components/ui/Reveal";
 import { posts } from "@/content/posts";
+import { site } from "@/content/site";
 import { formatDate } from "@/lib/format-date";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { blogCollection, breadcrumb, graph, webPage } from "@/lib/seo/schema";
 
-export const metadata: Metadata = {
-  title: "Journal",
-  description: "Notes from NNUTS Media on brand strategy, content, SEO and growth marketing for Chennai businesses.",
-  alternates: { canonical: "/blog" },
-};
+const DESCRIPTION =
+  "Notes from NNUTS Media on brand strategy, content, SEO and growth marketing for Chennai businesses, written for founders and marketing teams.";
+
+export const metadata = pageMetadata({ title: "Journal: Marketing Insights for Chennai Brands", description: DESCRIPTION, path: "/blog" });
 
 export default function BlogIndex() {
   const [lead, ...rest] = posts;
 
   return (
     <>
+      <JsonLd
+        data={graph(
+          webPage("/blog", { name: `${site.name} Journal`, description: DESCRIPTION, type: "CollectionPage", breadcrumb: true }),
+          breadcrumb("/blog", [{ name: "Journal", path: "/blog" }]),
+          blogCollection(),
+        )}
+      />
       <section className="container-x pb-24 pt-10 md:pb-32 md:pt-20">
         <div className="grid-12 gap-y-8">
           <p className="eyebrow col-span-12 text-muted md:col-span-3">Journal</p>

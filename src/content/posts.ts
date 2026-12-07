@@ -13,12 +13,20 @@ export interface Post {
   slug: string;
   title: string;
   excerpt: string;
+  /** <title> and social title (under ~60 characters). The visible H1 stays the original headline. */
+  seoTitle: string;
+  /** Meta description, 120–160 characters. */
+  description: string;
+  /** Answer-first summary shown under the headline ("In short"). Restates the post; adds no new claims. */
+  summary: string;
+  /** The service this post supports (solution slug): drives the related-service link. */
+  service: "growth-marketing" | "creative-production" | "branding-design";
   category: string;
   /** ISO date (YYYY-MM-DD) from the original post. */
   published: string;
   readingMinutes: number;
-  cover: { src: string; width: number; height: number };
-  /** Contains statistics that need a source (or removal) before launch. */
+  cover: { src: string; alt: string; width: number; height: number };
+  /** Set when a post still contains a figure that needs a source before launch. */
   needsReview?: boolean;
   body: PostBlock[];
 }
@@ -26,12 +34,17 @@ export interface Post {
 export const posts: Post[] = [
   {
     "slug": "digital-marketing-strategy-for-chennai-startups-where-to-invest-first",
+    "seoTitle": "Marketing Strategy for Chennai Startups: Where to Invest",
+    "description": "The order Chennai startups should invest in marketing: build the story and website first, start SEO early, then add paid ads once you know what converts.",
+    "summary": "Build before you spend: get your story, website and customer proof in place, start SEO early because it takes months to pay off, then add Google Search ads. Leave social ads, influencers and display ads until you know what converts.",
+    "service": "growth-marketing",
     "title": "Digital Marketing Strategy for Chennai Startups: Where to Invest First?",
     "excerpt": "You've just launched your startup. Your product works. But now everyone has an opinion about your marketing.",
     "category": "Strategy",
     "published": "2026-07-01",
     "readingMinutes": 4,
     "cover": {
+      "alt": "‘Grow smarter. Not louder.’ above five rising black blocks and an upward arrow",
       "src": "/blog/digital-marketing-strategy-for-chennai-startups-where-to-invest-first/cover.jpg",
       "width": 1536,
       "height": 1024
@@ -40,7 +53,7 @@ export const posts: Post[] = [
       {
         "type": "img",
         "src": "/blog/digital-marketing-strategy-for-chennai-startups-where-to-invest-first/inline.jpg",
-        "alt": "A startup marketing plan laid out step by step",
+        "alt": "A watering can nurturing a seedling on the tallest of six rising stacks of coins",
         "width": 1536,
         "height": 1024
       },
@@ -253,12 +266,17 @@ export const posts: Post[] = [
   },
   {
     "slug": "content-that-converts-content-strategies-that-drive-real-revenue-in-2026",
+    "seoTitle": "Content Marketing That Converts: Strategies for 2026",
+    "description": "Why content without strategy is just noise, and a three-stage framework (awareness, consideration, conversion) for content that brings in business.",
+    "summary": "Content only converts when it matches where the customer is in their buying journey: awareness, consideration, then conversion. Plan one strong idea and repurpose it across channels instead of producing ten separate pieces.",
+    "service": "growth-marketing",
     "title": "Content That Converts: Content Strategies That Drive Real Revenue in 2026",
     "excerpt": "You're posting. Every. Single. Day.",
     "category": "Content",
     "published": "2026-06-18",
     "readingMinutes": 2,
     "cover": {
+      "alt": "Diagram showing one strategic idea becoming ten content assets that lead to engagement, conversions and measurable ROI",
       "src": "/blog/content-that-converts-content-strategies-that-drive-real-revenue-in-2026/cover.jpg",
       "width": 1800,
       "height": 1204
@@ -369,7 +387,7 @@ export const posts: Post[] = [
       },
       {
         "type": "p",
-        "text": "Also: WhatsApp channels hit 92% engagement in Tamil Nadu. Most brands are sleeping on this."
+        "text": "Also worth a look: WhatsApp. It is where many customers in Tamil Nadu already spend their time, and most brands still aren’t using it as a channel."
       },
       {
         "type": "h2",
@@ -398,7 +416,7 @@ export const posts: Post[] = [
       },
       {
         "type": "p",
-        "text": "Same thinking. Multiple channels. 10x reach. Fraction of the cost."
+        "text": "Same thinking. Multiple channels. More reach from one idea, at a fraction of the cost of making ten separate pieces."
       },
       {
         "type": "p",
@@ -429,16 +447,21 @@ export const posts: Post[] = [
         "text": "Ready to turn content into your best salesperson?"
       }
     ],
-    "needsReview": true
+    "needsReview": false
   },
   {
     "slug": "modern-seo-strategy-why-traditional-tactics-are-failing-your-brand-in-2026",
+    "seoTitle": "Modern SEO Strategy for Chennai Businesses in 2026",
+    "description": "How SEO is changing for Chennai businesses: hyper-local search, bilingual Tamil and English content, local SEO, content clusters and technical essentials.",
+    "summary": "Generic SEO advice isn’t enough in Chennai. Search is hyper-local and mixes Tamil and English, so the approach needs local SEO, bilingual content, content clusters around a pillar page, and sound technical foundations.",
+    "service": "growth-marketing",
     "title": "Modern SEO strategy: Why traditional tactics are failing your brand in 2026?",
     "excerpt": "Chennai businesses face intense competition for high-volume keywords like ‘Best restaurant in Chennai’ and ‘Top real estate agent Chennai.’ Generic SEO advice is…",
     "category": "SEO",
     "published": "2026-06-10",
     "readingMinutes": 2,
     "cover": {
+      "alt": "Google search results page for the query ‘SEO ranking in organic search’",
       "src": "/blog/modern-seo-strategy-why-traditional-tactics-are-failing-your-brand-in-2026/cover.jpg",
       "width": 1800,
       "height": 982
@@ -454,11 +477,11 @@ export const posts: Post[] = [
       },
       {
         "type": "p",
-        "text": "Chennai businesses are overlooking a key opportunity: Tamil-language content. Research shows that Tamil content generates 3.4 times more engagement than English-only versions."
+        "text": "Chennai businesses are overlooking a key opportunity: Tamil-language content. Tamil-language content can earn stronger engagement than English-only versions, and far fewer brands compete for it."
       },
       {
         "type": "p",
-        "text": "With over 73% of internet users in India preferring regional language content, businesses that create quality materials in both English and Tamil can significantly enhance their visibility in Chennai’s market, facing less competition for Tamil keywords."
+        "text": "With a large share of internet users in India preferring content in their own language, businesses that create quality materials in both English and Tamil can significantly enhance their visibility in Chennai’s market, facing less competition for Tamil keywords."
       },
       {
         "type": "p",
@@ -503,9 +526,9 @@ export const posts: Post[] = [
       {
         "type": "ul",
         "items": [
-          "Mobile-first design with load times under 3 seconds over 85% of Indian web traffic is mobile",
+          "Mobile-first design with fast load times, because most web traffic in India is mobile",
           "Structured schema markup for local businesses, products, FAQs, and reviews",
-          "Optimization of Core Web Vitals: LCP, FID, and CLS scores in the ‘Good’ range",
+          "Optimization of Core Web Vitals: LCP, INP, and CLS scores in the ‘Good’ range",
           "HTTPS security and a clean site architecture with logical internal linking",
           "Localized landing pages for key Chennai neighborhoods (T Nagar, Anna Nagar, OMR, Adyar, Velachery)"
         ]
@@ -523,28 +546,26 @@ export const posts: Post[] = [
         "text": "NNUTS Media provides expert digital marketing services that cover all aspects of this strategy, serving as your long-term SEO partner rather than a one-time optimization vendor."
       }
     ],
-    "needsReview": true
+    "needsReview": false
   },
   {
     "slug": "why-your-business-needs-a-360-marketing-partner",
+    "seoTitle": "Why Your Business Needs a 360 Marketing Partner",
+    "description": "What 360 marketing really means, why a fragmented set of vendors holds Chennai brands back, and five signs you need one integrated marketing partner.",
+    "summary": "A 360 marketing partner runs strategy, content, video, social, SEO and performance from one foundation, instead of several vendors who never talk to each other. If your brand looks different on every channel, that’s the sign you need one.",
+    "service": "growth-marketing",
     "title": "Why your business needs a 360 marketing partner",
     "excerpt": "Most businesses in Chennai are burning through their marketing budgets without realizing it. One agency handles SEO. Another manages social media. A freelancer edits the…",
     "category": "Strategy",
     "published": "2026-06-05",
     "readingMinutes": 2,
     "cover": {
+      "alt": "Comparison graphic: fragmented marketing channels as tangled signals versus one integrated signal across SEO, social, video, ads and content",
       "src": "/blog/why-your-business-needs-a-360-marketing-partner/cover.jpg",
       "width": 1002,
       "height": 608
     },
     "body": [
-      {
-        "type": "img",
-        "src": "/blog/why-your-business-needs-a-360-marketing-partner/inline.jpg",
-        "alt": "Several marketing channels working from one shared strategy",
-        "width": 843,
-        "height": 615
-      },
       {
         "type": "h2",
         "text": "The fragmented marketing trap"
@@ -567,7 +588,7 @@ export const posts: Post[] = [
       },
       {
         "type": "p",
-        "text": "When one channel generates data, every other channel learns from it. When your positioning shifts, every piece of content reflects that shift immediately. Brands that operate this way typically see 40–60% faster content velocity and significantly stronger brand recall across touchpoints."
+        "text": "When one channel generates data, every other channel learns from it. When your positioning shifts, every piece of content reflects that shift immediately. Brands that operate this way tend to publish faster and build stronger brand recall across touchpoints."
       },
       {
         "type": "h2",
@@ -620,16 +641,21 @@ export const posts: Post[] = [
         "text": "Ready to experience what a 360 marketing partner in Chennai can do for your brand? Talk to NNUTS Media today."
       }
     ],
-    "needsReview": true
+    "needsReview": false
   },
   {
     "slug": "skipping-brand-strategy-is-costing-chennai-businesses-more-than-they-realise",
+    "seoTitle": "Brand Strategy: What Skipping It Costs Chennai Businesses",
+    "description": "Branding is more than a logo. The four layers of a strong brand, and why Chennai businesses that skip brand strategy pay for it later in rework.",
+    "summary": "Branding is positioning, voice, visual identity and experience, not just a logo. Skipping the strategy work usually means expensive rework later, because marketing without a clear brand foundation is busy but not effective.",
+    "service": "branding-design",
     "title": "Skipping brand strategy is costing Chennai businesses more than they realise",
     "excerpt": "Most small and mid-sized businesses in Chennai believe branding means designing a logo and picking two brand colours. They put anywhere from five thousand to fifty…",
     "category": "Branding",
     "published": "2026-06-01",
     "readingMinutes": 3,
     "cover": {
+      "alt": "A black crumpled paper ball beside a pencil, surrounded by white crumpled paper balls on a white surface",
       "src": "/blog/skipping-brand-strategy-is-costing-chennai-businesses-more-than-they-realise/cover.jpg",
       "width": 1800,
       "height": 1200
@@ -649,7 +675,7 @@ export const posts: Post[] = [
       },
       {
         "type": "p",
-        "text": "Brands that maintain a consistent identity across all platforms achieve up to 33% higher recall. Intentional branding can increase ROI by as much as 88%. These aren’t abstract marketing statistics they’re the gap between businesses that grow and businesses that plateau."
+        "text": "Brands that stay consistent across every platform are remembered more easily, and intentional branding tends to pay back more than ad-hoc design. That gap is often what separates businesses that grow from businesses that plateau."
       },
       {
         "type": "h2",
@@ -717,7 +743,7 @@ export const posts: Post[] = [
         "text": "Book a brand audit with NNUTS Media and discover what’s holding your brand back and what it could become."
       }
     ],
-    "needsReview": true
+    "needsReview": false
   }
 ];
 
