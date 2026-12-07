@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -125,17 +126,21 @@ export default function AboutPage() {
 
       <section className="border-t border-line">
         <div className="container-x py-24 md:py-32">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <h2 className="text-h2 font-semibold">The people</h2>
-            {site.showPlaceholders && <PlaceholderTag className="text-muted">Portraits pending</PlaceholderTag>}
-          </div>
-          <ul className={`mt-12 grid grid-cols-2 gap-x-4 md:grid-cols-4 ${site.showPlaceholders ? "gap-y-10" : "gap-y-0"}`}>
+          <h2 className="text-h2 font-semibold">The people</h2>
+          <ul className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4">
             {team.map((m, i) => (
-              <Reveal as="li" key={m.name} delay={(i % 4) * 60} className={site.showPlaceholders ? "" : "border-t border-line py-5"}>
-                {site.showPlaceholders && (
-                  <MediaFrame media={{ kind: "placeholder", label: m.name.split(" ")[0], tone: i % 3 === 0 ? "sand" : i % 3 === 1 ? "clay" : "sage" }} aspect="4/5" className="mb-3" />
-                )}
-                <p className="font-semibold tracking-[-0.01em]">{m.name}</p>
+              <Reveal as="li" key={m.name} delay={(i % 4) * 60}>
+                <div className="overflow-hidden bg-paper-2">
+                  <Image
+                    src={m.photo}
+                    alt={`Portrait of ${m.name}, ${m.role}`}
+                    width={400}
+                    height={400}
+                    sizes="(min-width: 1280px) 300px, (min-width: 768px) 22vw, 46vw"
+                    className="aspect-square w-full object-cover"
+                  />
+                </div>
+                <p className="mt-3 font-semibold tracking-[-0.01em]">{m.name}</p>
                 <p className="text-sm text-muted">{m.role}</p>
               </Reveal>
             ))}

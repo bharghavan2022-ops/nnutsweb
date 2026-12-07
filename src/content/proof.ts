@@ -4,15 +4,16 @@
  * client permission for names/testimonials (brief: "secure client approvals").
  */
 
+/** Portraits are square crops of the photos published on nnutsmedia.com (public/team). Swap in originals when available. */
 export const team = [
-  { name: "B Kirubakaran Jeswanth", role: "Founder & Creative Director" },
-  { name: "Abigail Sunithi", role: "Production Head" },
-  { name: "Cross Rajan", role: "DX / Automation Advisor" },
-  { name: "Ajay Ramanathan", role: "Photographer & Videographer" },
-  { name: "Thangalakshmi T", role: "Marketing & Growth Associate" },
-  { name: "Arulraj M", role: "Visual Creative Editor" },
-  { name: "Ramya Kalaichelvan", role: "Marketing & Growth Associate" },
-  { name: "Nikita M D’Rozario", role: "Visual Content Designer" },
+  { name: "B Kirubakaran Jeswanth", role: "Founder & Creative Director", photo: "/team/kirubakaran-jeswanth.jpg" },
+  { name: "Abigail Sunithi", role: "Production Head", photo: "/team/abigail-sunithi.jpg" },
+  { name: "Cross Rajan", role: "DX / Automation Advisor", photo: "/team/cross-rajan.jpg" },
+  { name: "Ajay Ramanathan", role: "Photographer & Videographer", photo: "/team/ajay-ramanathan.jpg" },
+  { name: "Thangalakshmi T", role: "Marketing & Growth Associate", photo: "/team/thangalakshmi-t.jpg" },
+  { name: "Arulraj M", role: "Visual Creative Editor", photo: "/team/arulraj-m.jpg" },
+  { name: "Ramya Kalaichelvan", role: "Marketing & Growth Associate", photo: "/team/ramya-kalaichelvan.jpg" },
+  { name: "Nikita M D’Rozario", role: "Visual Content Designer", photo: "/team/nikita-m-drozario.jpg" },
 ];
 
 /** As published on the current site’s About page. */
