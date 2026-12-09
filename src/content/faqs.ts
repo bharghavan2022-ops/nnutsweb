@@ -63,23 +63,27 @@ export const aboutFaqs: Faq[] = [
   },
 ];
 
-/** 9X Audit questions, from the audit's documented behaviour (public data only, nothing invented). */
+/** 9X Audit questions, from the audit's documented behaviour (measured vs self-reported, nothing invented). */
 export const auditFaqs: Faq[] = [
   {
     q: "What is the 9X Instagram Audit?",
-    a: "A first read of a business Instagram profile across nine areas: positioning, profile optimisation, visual identity, content quality, content strategy, engagement, consistency, conversion and growth. It tells you what we found and what we couldn't see.",
+    a: "A first read of a business Instagram profile across nine areas: positioning, profile optimisation, visual identity, content quality, content strategy, engagement, consistency, conversion and growth. You get a scorecard, the actions to start with, ordered by impact and effort, and a plain note on what we couldn't see.",
   },
   {
     q: "What data does the audit use?",
-    a: "Only what Instagram makes public for professional accounts. We never ask for your password, and we don't estimate private data such as reach, saves, audience or sales from a link.",
+    a: "Two kinds, always labelled. Measured: public information Instagram makes available for professional accounts, when we can read the profile. Self-reported: your own answers to a short self-check. We never ask for your password, and we don't estimate private data such as reach, saves, audience or sales from a link.",
+  },
+  {
+    q: "How reliable is a self-reported score?",
+    a: "It's as accurate as your answers. It's a structured checklist, not a measurement, and the page says so. Measured and self-reported areas are never blended within one area. The detailed audit checks the real profile and posts by hand.",
   },
   {
     q: "Why are some areas marked “Not assessed”?",
-    a: "Areas that need human judgement can't be scored honestly from public data alone. The quick verdict covers what public data can show; the detailed audit, done by hand by the crew, covers all nine.",
+    a: "Areas we can neither measure nor get an answer for can't be scored honestly. The detailed audit, done by hand by the crew, covers all nine.",
   },
   {
     q: "When do I get an overall score?",
-    a: "Only when enough areas can genuinely be assessed. Otherwise you get the individual findings without a made-up total.",
+    a: "Only when enough areas can genuinely be assessed. The score is a plain average of those areas, and the result says how many were measured and how many are your own answers. Otherwise you get the individual findings without a made-up total.",
   },
 ];
 

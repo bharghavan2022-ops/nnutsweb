@@ -39,9 +39,54 @@ describe("scoreProfile", () => {
 
   it("marks human-judgement dimensions as not assessed", () => {
     const v = scoreProfile(strongProfile, NOW);
-    for (const key of ["positioning", "visual_identity", "content_quality", "conversion"]) {
+    for (const key of ["positioning", "visual_identity", "content_quality"]) {
       expect(v.dimensions.find((d) => d.key === key)?.status).toBe("not_assessed");
     }
+  });
+
+  it("scores conversion from visible signals only, and says so", () => {
+    const v = scoreProfile({ ...strongProfile, biography: "Ceramics for modern kitchens. Order on WhatsApp ↓" }, NOW);
+    const conv = v.dimensions.find((d) => d.key === "conversion");
+    expect(conv?.status).toBe("assessed");
+    expect(conv?.status === "assessed" && conv.signals.join(" ")).toMatch(/Leads and sales aren't visible/);
+  });
+
+  it("measures cadence over the span the fetched posts cover, not the whole window", () => {
+    // 24 posts in the last 24 days is ~7 a week. Dividing by 90 days would call it ~1.9.
+    const busy = scoreProfile({ ...strongProfile, media: posts(24, 1) }, NOW);
+    const c = busy.dimensions.find((d) => d.key === "consistency");
+    expect(c?.status === "assessed" && c.score).toBe(95);
+  });
+
+  it("uses the median, so one viral post can't flatter the engagement score", () => {
+    const media = posts(12, 3, { like_count: 20, comments_count: 0 });
+    media[0] = { ...media[0], like_count: 50_000 };
+    const v = scoreProfile({ ...strongProfile, media }, NOW);
+    const e = v.dimensions.find((d) => d.key === "engagement");
+    expect(e?.status === "assessed" && e.score).toBeLessThan(50);
+    expect(v.insights.join(" ")).toMatch(/One post accounts for/);
+  });
+
+  it("reports which format works best on the account's own posts, without a benchmark", () => {
+    const media = posts(18, 3).map((m, i) => ({
+      ...m,
+      media_type: i % 2 ? ("CAROUSEL_ALBUM" as const) : ("IMAGE" as const),
+      media_product_type: "FEED",
+      like_count: i % 2 ? 400 : 100,
+      comments_count: 0,
+    }));
+    const v = scoreProfile({ ...strongProfile, media }, NOW);
+    expect(v.insights.join(" ")).toMatch(/carousels average about 4\.0× the interactions of single images/);
+  });
+
+  it("orders actions by impact, then effort, with at most two per area", () => {
+    const v = scoreProfile({ username: "bare", followers_count: 900, media_count: 3, media: [] }, NOW);
+    expect(v.actions.length).toBeGreaterThan(0);
+    for (let i = 1; i < v.actions.length; i++) expect(v.actions[i - 1].impact).toBeGreaterThanOrEqual(v.actions[i].impact);
+    const perArea = new Map<string, number>();
+    for (const a of v.actions) perArea.set(a.dimension, (perArea.get(a.dimension) ?? 0) + 1);
+    expect(Math.max(...perArea.values())).toBeLessThanOrEqual(2);
+    expect(v.actions.every((a) => a.why && a.how)).toBe(true);
   });
 
   it("finds strengths in a strong profile and caps lists at three", () => {

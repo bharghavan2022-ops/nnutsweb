@@ -9,7 +9,7 @@ export function SiteFooter() {
   const hasChannels = contact.email || contact.phone || contact.whatsapp || contact.socials.length > 0;
 
   return (
-    <footer className="bg-ink text-paper">
+    <footer className="bg-ink text-paper print:hidden">
       <div className="container-x py-16 md:py-20">
         <div className="grid-12 gap-y-12">
           {/* Each page ends with its own contextual CTA, so the footer stays a quiet sign-off. */}
@@ -56,7 +56,7 @@ export function SiteFooter() {
             {hasChannels && (
               <div>
                 <p className="eyebrow text-muted-dark">Contact</p>
-                <ul className="mt-5 space-y-3 text-paper/85">
+                <ul className="mt-5 space-y-3 [overflow-wrap:anywhere] text-paper/85">
                   {contact.email && (
                     <li>
                       <a className="link-underline hit-area hover:text-paper" href={`mailto:${contact.email}`}>{contact.email}</a>

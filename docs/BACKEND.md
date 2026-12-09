@@ -33,11 +33,15 @@ Errors always look like `{ ok:false, error:{ code, message, fields? } }`.
 
 ### `POST /api/audit`
 
-`{ profile: "instagram.com/brand" | "@brand", consent: true, form_started_at, company_website, turnstile_token? }`
+`{ profile: "instagram.com/brand" | "@brand", consent: true, form_started_at, company_website, turnstile_token?, answers? }`
+
+`answers` is the optional self-check: `{ [questionId]: optionId | optionId[] }`, validated against the question bank in
+[`src/lib/audit/rubric.ts`](../src/lib/audit/rubric.ts). Unknown questions or options are rejected (`422 invalid_answers`).
+The server computes every score; the client never sends one.
 
 Returns one of:
-- `{ status: "limited" | "assessed", verdict, auditRunId }`: automated verdict from public data.
-- `{ status: "manual_review", verdict, auditRunId }`: no automated access, so nothing is scored (MVP fallback).
+- `{ status: "limited" | "assessed", verdict, auditRunId }`: verdict from public data and/or self-check answers.
+- `{ status: "manual_review", verdict, auditRunId }`: no automated access and no answers, so nothing is scored (MVP fallback).
 - `{ status: "ineligible", message, auditRunId }`: the profile is missing, private, or a personal account.
 
 ## Request pipeline
@@ -85,21 +89,33 @@ Source: Meta's **Instagram Graph API, Business Discovery**. NNUTS' own Instagram
 account (connected to a Meta app) can read the *public* fields of other **Business/Creator** accounts:
 bio, website, follower and media counts, and recent posts with public like and comment counts.
 
-| Dimension | Automated? | Basis |
-|---|---|---|
-| Profile Optimisation | ✅ | name, bio, website, picture present |
-| Consistency | ✅ | posts per week over the last 90 days |
-| Content Strategy | ✅ | format mix, Reels share, caption use (structure only, not quality) |
-| Engagement Signals | ✅ when likes are visible | public (likes + comments) / followers |
-| Positioning, Visual Identity, Content Quality, Conversion Readiness | ❌ | need human review, shown as "Not assessed" |
-| Growth Opportunities | output | built from the findings |
+Every assessed area has exactly one **evidence** source, shown on the result: `measured` (public data) or
+`self_reported` (the visitor's answers to the self-check). They are never blended inside an area, and a measured
+area is never overridden by an answer.
 
-- Reach, saves, demographics and conversions are private and **never inferred**.
-- An **overall score is published only when ≥ 6 of 8 dimensions are assessed**. Automated data covers at most 4,
-  so the automated verdict is always *limited*: per-dimension results, up to 3 strengths, 3 opportunities and next steps.
+| Dimension | Measured | Self-reported (when not measured) |
+|---|---|---|
+| Profile Optimisation | name, bio, website, picture present | profile basics, link destination |
+| Consistency | posts per week over the span the fetched posts cover (max 90 days) | posting frequency |
+| Content Strategy | format mix, Reels share, caption use (structure only) | themes, formats used |
+| Engagement Signals | median (likes + comments) / followers, when likes are visible | reply speed, reasons to respond |
+| Conversion Readiness | visible signals only: link, bio call to action, captions asking for a next step | bio call to action, tracking |
+| Positioning, Visual Identity, Content Quality | not measurable | bio contents, five-second test, grid consistency, craft, hooks |
+| Growth Opportunities | output | the ordered action list |
+
+- Reach, saves, demographics, leads and sales are private and **never inferred**.
+- An **overall score is published only when ≥ 6 of 8 dimensions are assessed**. Public data covers at most 5, so a
+  measured-only verdict is *limited*. The self-check can complete it. The score is a plain average, with a band
+  (descriptive only) and a line saying how many areas were measured versus self-reported.
+- A self-check area is scored only when all of its questions are answered. Answers are validated against the bank.
+- **Actions** (`verdict.actions`): each gap raises an action with why, how, effort and impact. Ranked by impact then effort,
+  max two per area, top eight. `insights` are descriptive facts from the account's own posts (best format, one-post
+  dependence, last post), never industry benchmarks.
 - Strengths are never padded. A weak profile can get zero strengths.
-- Without Meta credentials, or when rate-limited, the audit returns `manual_review` (the brief's MVP fallback).
-- Verdicts are cached per handle for 6 hours to protect the Graph API quota.
+- Without Meta credentials, or when rate-limited, the audit falls back to the self-check. With no answers it returns
+  `manual_review` and scores nothing (the brief's MVP fallback). The page copy adapts via `auditCapabilities()`.
+- The public **profile** is cached per handle for 6 hours (Graph API quota), so adding answers re-scores without a second call.
+- Self-check answers are stored in `audit_runs.result.self_check`.
 
 > ⚠ **The rubric is a draft.** All thresholds in [`src/lib/audit/rubric.ts`](../src/lib/audit/rubric.ts) need
 > NNUTS approval after the feasibility review, as the brief requires.

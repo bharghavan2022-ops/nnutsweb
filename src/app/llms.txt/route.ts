@@ -33,7 +33,7 @@ ${posts.map((p) => `- [${p.title}](${u(`/blog/${p.slug}`)}) (${p.published}): ${
 
 ## About and tools
 - [About ${site.name}](${u("/about")}): the crew, how we work and what we believe.
-- [9X Instagram Audit](${u("/9x-audit")}): a free first read of a business Instagram profile across nine areas, using public data only.
+- [9X Instagram Audit](${u("/9x-audit")}): a free scorecard for a business Instagram profile across nine areas, built from public data where readable and the owner's own answers otherwise, each labelled.
 - [Contact](${u("/contact")}): start a growth consultation or a creative project brief.
 
 ## Contact

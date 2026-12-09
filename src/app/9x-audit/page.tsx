@@ -7,11 +7,12 @@ import { breadcrumb, faqPage, graph, webPage } from "@/lib/seo/schema";
 import { Reveal } from "@/components/ui/Reveal";
 import { ProjectCard } from "@/components/work/ProjectCard";
 import { DIMENSIONS } from "@/lib/audit/rubric";
+import { auditCapabilities } from "@/lib/audit/capabilities";
 import { visibleProjects } from "@/content/projects";
 import { site } from "@/content/site";
 
 const DESCRIPTION =
-  "Paste your business Instagram for an honest first read across nine areas, using public data only. See what we found, what we couldn't see, then go deeper.";
+  "An honest scorecard for your business Instagram across nine areas, with what to fix first. Public data where we can read it, your own answers where we can't.";
 
 export const metadata = pageMetadata({ title: "9X Instagram Audit: Free First Read", description: DESCRIPTION, path: "/9x-audit" });
 
@@ -28,6 +29,7 @@ const AREA_NOTES: Record<string, string> = {
 };
 
 export default function AuditPage() {
+  const { live } = auditCapabilities();
   const related = visibleProjects(site.showPlaceholders).filter((p) => p.solution === "growth-marketing").slice(0, 2);
 
   return (
@@ -47,15 +49,17 @@ export default function AuditPage() {
               Nine areas. One honest <span className="serif-accent text-signal-ink">first read.</span>
             </h1>
             <p className="mt-6 max-w-[54ch] text-lead text-muted">
-              Paste your business profile. We check what Instagram makes public, tell you what we found — and tell you just
-              as plainly what we couldn&rsquo;t see. Want the full picture? The crew does the complete audit by hand.
+              {live
+                ? "Paste your business profile. We read what Instagram makes public, add a short self-check for what only you can tell us, then give you a scorecard and what to fix first. We say just as plainly what we couldn’t see."
+                : "Paste your business profile and answer a short self-check. You get a scorecard across nine areas, the three things to fix first, and a plain note on what we couldn’t see."}{" "}
+              Want the full picture? The crew does the complete audit by hand.
             </p>
           </div>
         </div>
 
         <div id="audit" className="mt-16 scroll-mt-28 border-t border-ink pt-10 md:mt-20 md:pt-14">
           <p className="eyebrow mb-6 text-muted">Step 01 · Paste your profile</p>
-          <AuditTool />
+          <AuditTool live={live} />
         </div>
       </section>
 
@@ -66,8 +70,9 @@ export default function AuditPage() {
               <p className="eyebrow text-muted">What we look at</p>
               <h2 className="mt-6 max-w-[12ch] text-h2 font-semibold">The 9X framework</h2>
               <p className="mt-6 max-w-[38ch] text-muted">
-                The quick verdict covers what public data can genuinely show. Areas that need human judgement are marked
-                &ldquo;Not assessed&rdquo; — the detailed audit covers all nine.
+                The quick verdict covers what public data and your own answers can genuinely show, each labelled
+                &ldquo;Measured&rdquo; or &ldquo;Self-reported&rdquo;. Anything we can&rsquo;t judge is marked &ldquo;Not
+                assessed&rdquo;. The detailed audit covers all nine by hand.
               </p>
             </div>
             <ol className="col-span-12 grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-2 md:col-span-8 lg:grid-cols-3">
@@ -75,7 +80,7 @@ export default function AuditPage() {
                 <Reveal as="li" key={d.key} delay={(i % 3) * 60} className="flex min-h-44 flex-col justify-between bg-paper-2 p-6">
                   <span className="flex items-center justify-between text-sm tabular-nums text-muted">
                     {String(i + 1).padStart(2, "0")}
-                    <span className="text-xs">{d.automatable ? "Quick verdict" : "Detailed audit"}</span>
+                    <span className="text-xs">{d.automatable ? "Measured" : "Self-check"}</span>
                   </span>
                   <span>
                     <span className="block text-lg font-semibold tracking-[-0.02em]">{d.label}</span>
@@ -88,9 +93,9 @@ export default function AuditPage() {
 
           <div className="mt-20 grid gap-8 border-t border-line pt-10 md:grid-cols-3">
             {[
-              ["Public data only", "We read what Instagram shows publicly for professional accounts. We never ask for your password."],
+              ["Measured or self-reported, never blended", "Public data when we can read it, your own answers when we can't. Every area says which. We never ask for your password."],
               ["Nothing invented", "Reach, saves, audience and sales data are private. We don't estimate them from a link."],
-              ["Score only when earned", "An overall score appears only when enough areas can genuinely be assessed."],
+              ["Score only when earned", "An overall score appears only when enough areas can genuinely be assessed, and says what it's based on."],
             ].map(([t, b]) => (
               <div key={t}>
                 <p className="font-semibold">{t}</p>

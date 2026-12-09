@@ -31,7 +31,7 @@ export default function PrivacyPage() {
           </div>
           <div>
             <h2>The 9X Instagram Audit</h2>
-            <p>The audit only reads information Instagram makes publicly available for professional accounts, using Meta&rsquo;s official API. We never ask for your Instagram password and cannot see private data such as reach, saves or audience demographics. We keep a record of each audit run so we can follow up if you request the detailed audit.</p>
+            <p>Where an automated read is available, the audit only reads information Instagram makes publicly available for professional accounts, using Meta&rsquo;s official API. If you complete the self-check, we also store the answers you give with the audit record. We never ask for your Instagram password and cannot see private data such as reach, saves or audience demographics. We keep a record of each audit run so we can follow up if you request the detailed audit.</p>
           </div>
           <div>
             <h2>Why we use it</h2>

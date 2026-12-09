@@ -1,5 +1,6 @@
 import { parseInstagramProfile } from "@/lib/audit/instagram";
 import { runAudit } from "@/lib/audit/service";
+import { parseAnswers } from "@/lib/audit/selfcheck";
 import { auditCheckSchema } from "@/lib/leads/schema";
 import { StoreUnavailableError } from "@/lib/leads/store";
 import { auditLimiter } from "@/lib/security/rate-limit";
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
 
   let body: unknown;
   try {
-    body = await readJson(req, 4_000);
+    body = await readJson(req, 8_000);
   } catch (err) {
     return err instanceof BodyTooLargeError
       ? fail(413, "payload_too_large", "Request is too large.")
@@ -41,6 +42,9 @@ export async function POST(req: Request) {
   const profile = parseInstagramProfile(parsed.data.profile);
   if (!profile.ok) return fail(422, "invalid_profile", profile.error, { fields: { profile: [profile.error] } });
 
+  const answers = parseAnswers(parsed.data.answers);
+  if (!answers.ok) return fail(422, "invalid_answers", answers.error);
+
   // Audit form is one field, so allow a shorter fill time than the enquiry forms.
   const heuristics = checkHeuristics(parsed.data, { minFillMs: 1_000 });
   if (!heuristics.ok) return fail(400, "rejected", "We couldn't run this audit. Please try again.");
@@ -48,7 +52,7 @@ export async function POST(req: Request) {
   if (!captcha.ok) return fail(400, "captcha_failed", "Please complete the verification and try again.");
 
   try {
-    const outcome = await runAudit(profile.handle, hashIp(ip));
+    const outcome = await runAudit(profile.handle, hashIp(ip), answers.answers);
     if (outcome.kind === "not_found_or_ineligible") {
       return ok({
         auditRunId: outcome.auditRunId,

@@ -32,7 +32,7 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-[background-color,border-color] duration-300 ${
+      className={`sticky top-0 z-50 print:hidden transition-[background-color,border-color] duration-300 ${
         scrolled || open ? "border-b border-line bg-paper" : "border-b border-transparent bg-paper/0"
       }`}
     >

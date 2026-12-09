@@ -140,5 +140,10 @@ export const auditCheckSchema = z
   .object({
     profile: z.string().trim().min(1, "Paste your Instagram profile link").max(300),
     consent: z.literal(true, { message: "Please confirm you are authorised to request this audit" }),
+    // Optional self-check answers. Validated against the question bank by parseAnswers().
+    answers: z
+      .record(z.string().max(40), z.union([z.string().max(40), z.array(z.string().max(40)).max(10)]))
+      .refine((a) => Object.keys(a).length <= 20, "Too many answers")
+      .optional(),
   })
   .and(antiSpamSchema);
