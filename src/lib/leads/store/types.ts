@@ -54,6 +54,8 @@ export interface LeadStore {
   setNotificationStatus(enquiryId: string, status: "sent" | "failed" | "disabled"): Promise<void>;
   saveAuditRun(run: AuditRunRecord): Promise<{ id: string }>;
   auditRunExists(id: string): Promise<boolean>;
+  /** The saved audit run, so the owner alert can include the visitor's scorecard. Null if not found. */
+  getAuditRun(id: string): Promise<AuditRunRecord | null>;
   ping(): Promise<boolean>;
 }
 

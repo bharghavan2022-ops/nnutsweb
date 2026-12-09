@@ -120,6 +120,28 @@ area is never overridden by an answer.
 > ⚠ **The rubric is a draft.** All thresholds in [`src/lib/audit/rubric.ts`](../src/lib/audit/rubric.ts) need
 > NNUTS approval after the feasibility review, as the brief requires.
 
+## Email alerts
+
+Already built; they switch on when the four values below exist. Until then every enquiry is still saved, with
+`notification_status = 'disabled'`.
+
+| What | When | Content |
+|---|---|---|
+| Owner alert | every enquiry (repeats are tagged `[Repeat]`) | the full enquiry, source, plus, for audit requests, the visitor's score, band, basis and top three actions. Reply-to is the enquirer. |
+| Acknowledgement | first enquiry only | fixed NNUTS copy with **no** user-supplied text, so it can't be used as a spam relay. Reply-to is the route owner. |
+
+Sending is retry-safe (idempotency key per enquiry), never blocks or fails the request, and the outcome is stored on the
+enquiry (`sent` / `failed` / `disabled`) so a missed alert is visible in the `lead_pipeline` view.
+
+To turn it on:
+1. Create a Resend account and an API key (sending access is enough).
+2. **Verify the sending domain** in Resend (add the DNS records it shows). Until then Resend only allows
+   `onboarding@resend.dev` as sender and only to the Resend account's own email, which is fine for a first test.
+3. In Vercel → Project → Settings → Environment Variables (Production), set `RESEND_API_KEY`, `NOTIFY_FROM`
+   (e.g. `NNUTS Website <leads@your-domain>`) and `OWNER_GROWTH_EMAIL`, `OWNER_CREATIVE_EMAIL`, `OWNER_AUDIT_EMAIL`
+   (comma-separate several), then redeploy.
+4. Check it: put the same values in `.env.local` and run `node scripts/verify-resend.mjs`. It sends one `[TEST]` email.
+
 ## Setup
 
 1. Copy `.env.example` → `.env.local`. With nothing filled in, dev works: leads go to `./.data/leads.json`,

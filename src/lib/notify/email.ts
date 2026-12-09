@@ -1,7 +1,7 @@
 import "server-only";
 import { site } from "@/content/site";
 import { env } from "@/lib/env";
-import type { EnquiryRecord, SubmitResult } from "@/lib/leads/store";
+import type { AuditRunRecord, EnquiryRecord, SubmitResult } from "@/lib/leads/store";
 
 const ROUTE_LABEL: Record<EnquiryRecord["route"], string> = {
   growth: "Growth consultation",
@@ -15,10 +15,44 @@ const escapeHtml = (s: string) =>
 /** Strip CR/LF so user input can never inject headers via the subject line. */
 const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ").slice(0, 120);
 
-export function buildOwnerEmail(record: EnquiryRecord, result: SubmitResult) {
+/**
+ * One-glance summary of the scorecard the visitor saw, for the audit alert.
+ * Read defensively: `result` is stored JSON, so never assume its shape.
+ */
+export function summariseAudit(run: AuditRunRecord | null | undefined): { result?: string; basis?: string; actions?: string } {
+  if (!run) return {};
+  const r = (run.result ?? {}) as {
+    band?: { label?: unknown };
+    basis?: { measured?: unknown; self_reported?: unknown };
+    actions?: { title?: unknown }[];
+    self_check?: unknown;
+  };
+  const scored = typeof run.overall_score === "number";
+  const result = scored
+    ? `${run.overall_score}/100${typeof r.band?.label === "string" ? ` (${r.band.label})` : ""}`
+    : run.assessed_count > 0
+      ? `Limited: ${run.assessed_count} areas assessed, no overall score`
+      : "Not scored (manual review)";
+  const parts = [
+    typeof r.basis?.measured === "number" && r.basis.measured > 0 && `${r.basis.measured} measured`,
+    typeof r.basis?.self_reported === "number" && r.basis.self_reported > 0 && `${r.basis.self_reported} self-reported`,
+  ].filter(Boolean);
+  const titles = (Array.isArray(r.actions) ? r.actions : [])
+    .map((a) => (typeof a?.title === "string" ? a.title : ""))
+    .filter(Boolean)
+    .slice(0, 3);
+  return {
+    result,
+    basis: parts.length ? `${parts.join(", ")} areas` : undefined,
+    actions: titles.length ? titles.join("; ") : undefined,
+  };
+}
+
+export function buildOwnerEmail(record: EnquiryRecord, result: SubmitResult, audit?: AuditRunRecord | null) {
   const subject = oneLine(
     `${result.is_duplicate ? "[Repeat] " : ""}${ROUTE_LABEL[record.route]}: ${record.brand ?? record.name}`,
   );
+  const summary = summariseAudit(audit);
 
   const rows: [string, string | undefined][] = [
     ["Name", record.name],
@@ -31,6 +65,9 @@ export function buildOwnerEmail(record: EnquiryRecord, result: SubmitResult) {
     ["Budget", record.budget_range],
     ["Timeline", record.timeline],
     ["Instagram", record.instagram_handle ? `@${record.instagram_handle}` : undefined],
+    ["Quick verdict", summary.result],
+    ["Verdict basis", summary.basis],
+    ["Their top actions", summary.actions],
     ["Brief", record.brief],
     ["Source", [record.utm_source, record.utm_medium, record.utm_campaign].filter(Boolean).join(" / ") || record.source],
     ["Page", record.page_path],
@@ -57,10 +94,11 @@ export function buildOwnerEmail(record: EnquiryRecord, result: SubmitResult) {
 export async function notifyOwner(
   record: EnquiryRecord,
   result: SubmitResult,
+  audit?: AuditRunRecord | null,
 ): Promise<"sent" | "failed" | "disabled"> {
   const to = env.owners[record.route];
   if (!env.resend || to.length === 0) return "disabled";
-  const { subject, html, text } = buildOwnerEmail(record, result);
+  const { subject, html, text } = buildOwnerEmail(record, result, audit);
   return send({ to, replyTo: record.email, subject, html, text, idempotencyKey: `enquiry-${result.enquiry_id}` });
 }
 

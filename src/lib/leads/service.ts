@@ -56,7 +56,8 @@ export async function submitEnquiry(input: Enquiry, ctx: SubmitContext): Promise
   const store = getLeadStore();
   const record = toRecord(input, ctx);
 
-  if (record.audit_run_id && !(await store.auditRunExists(record.audit_run_id))) {
+  const audit = record.audit_run_id ? await store.getAuditRun(record.audit_run_id) : null;
+  if (record.audit_run_id && !audit) {
     record.audit_run_id = undefined; // stale/forged reference — keep the lead, drop the link
   }
 
@@ -64,7 +65,7 @@ export async function submitEnquiry(input: Enquiry, ctx: SubmitContext): Promise
 
   // Owner notification and enquirer acknowledgement run in parallel; neither can fail the request.
   const [ownerStatus] = await Promise.all([
-    record.notification_status === "pending" ? notifyOwner(record, result) : Promise.resolve(null),
+    record.notification_status === "pending" ? notifyOwner(record, result, audit) : Promise.resolve(null),
     acknowledgeEnquirer(record, result),
   ]);
   if (ownerStatus) {

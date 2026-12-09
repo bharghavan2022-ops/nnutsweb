@@ -117,6 +117,10 @@ export function createFileStore(file = path.join(/*turbopackIgnore: true*/ proce
       return (await load()).audit_runs.some((r) => r.id === id);
     },
 
+    async getAuditRun(id) {
+      return (await load()).audit_runs.find((r) => r.id === id) ?? null;
+    },
+
     async ping() {
       return true;
     },

@@ -52,6 +52,8 @@ describe("file lead store (dev)", () => {
     const run = await store.saveAuditRun({ handle: "brand", mode: "manual", status: "manual_review", assessed_count: 0, overall_score: null, result: {} });
     expect(await store.auditRunExists(run.id)).toBe(true);
     expect(await store.auditRunExists("nope")).toBe(false);
+    expect((await store.getAuditRun(run.id))?.handle).toBe("brand");
+    expect(await store.getAuditRun("nope")).toBeNull();
     const db = JSON.parse(await readFile(path.join(dir, "leads.json"), "utf8"));
     expect(db.enquiries[0].notification_status).toBe("sent");
   });

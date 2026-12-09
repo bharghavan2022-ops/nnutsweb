@@ -65,6 +65,13 @@ export function createSupabaseStore(cfg: { url: string; key: string }): LeadStor
       return rows.length > 0;
     },
 
+    async getAuditRun(id) {
+      const rows = await call<AuditRunRecord[]>(
+        `audit_runs?select=handle,mode,status,assessed_count,overall_score,result&id=eq.${encodeURIComponent(id)}&limit=1`,
+      );
+      return rows[0] ?? null;
+    },
+
     async ping() {
       try {
         await call("audit_runs?select=id&limit=1");

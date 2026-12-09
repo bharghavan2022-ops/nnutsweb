@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { EnquiryRecord, SubmitResult } from "@/lib/leads/store";
-import { acknowledgeEnquirer, buildAcknowledgementEmail, notifyOwner } from "@/lib/notify/email";
+import type { AuditRunRecord, EnquiryRecord, SubmitResult } from "@/lib/leads/store";
+import { acknowledgeEnquirer, buildAcknowledgementEmail, buildOwnerEmail, notifyOwner } from "@/lib/notify/email";
 
 const record: EnquiryRecord = {
   route: "growth",
@@ -64,6 +64,49 @@ describe("acknowledgement email", () => {
     vi.stubEnv("SEND_ACKNOWLEDGEMENT", "false");
     expect(await acknowledgeEnquirer(record, result)).toBe("disabled");
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe("audit alert includes the scorecard", () => {
+  const auditRecord: EnquiryRecord = { ...record, route: "audit", instagram_handle: "brand" };
+  const run = (over: Partial<AuditRunRecord> = {}): AuditRunRecord => ({
+    handle: "brand",
+    mode: "manual",
+    status: "assessed",
+    assessed_count: 8,
+    overall_score: 65,
+    ip_hash: null,
+    result: {
+      band: { label: "Solid" },
+      basis: { measured: 0, self_reported: 8 },
+      actions: [{ title: "Add a link visitors can act on" }, { title: "Write the hook first" }, { title: "Reply within a day" }, { title: "Fourth" }],
+    },
+    ...over,
+  });
+
+  it("shows score, band, basis and the top three actions", () => {
+    const { text } = buildOwnerEmail(auditRecord, result, run());
+    expect(text).toContain("Quick verdict: 65/100 (Solid)");
+    expect(text).toContain("Verdict basis: 8 self-reported areas");
+    expect(text).toContain("Their top actions: Add a link visitors can act on; Write the hook first; Reply within a day");
+    expect(text).not.toContain("Fourth");
+  });
+
+  it("says plainly when nothing was scored", () => {
+    expect(buildOwnerEmail(auditRecord, result, run({ overall_score: null, assessed_count: 0, result: {} })).text).toContain("Not scored (manual review)");
+    expect(buildOwnerEmail(auditRecord, result, run({ overall_score: null, assessed_count: 5 })).text).toContain("Limited: 5 areas assessed, no overall score");
+  });
+
+  it("copes with a missing or malformed stored result, and with no audit at all", () => {
+    expect(() => buildOwnerEmail(auditRecord, result, run({ result: "garbage" }))).not.toThrow();
+    expect(() => buildOwnerEmail(auditRecord, result, run({ result: { actions: [null, 3] } }))).not.toThrow();
+    expect(buildOwnerEmail(auditRecord, result, null).text).not.toContain("Quick verdict");
+    expect(buildOwnerEmail(record, result).text).not.toContain("Quick verdict");
+  });
+
+  it("escapes stored text in the HTML body", () => {
+    const { html } = buildOwnerEmail(auditRecord, result, run({ result: { actions: [{ title: "<script>x</script>" }] } }));
+    expect(html).not.toContain("<script>");
   });
 });
 
