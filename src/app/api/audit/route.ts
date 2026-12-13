@@ -52,7 +52,7 @@ export async function POST(req: Request) {
   if (!captcha.ok) return fail(400, "captcha_failed", "Please complete the verification and try again.");
 
   try {
-    const outcome = await runAudit(profile.handle, hashIp(ip), answers.answers);
+    const outcome = await runAudit(profile.handle, hashIp(ip), answers.answers, parsed.data.mode);
     if (outcome.kind === "not_found_or_ineligible") {
       return ok({
         auditRunId: outcome.auditRunId,

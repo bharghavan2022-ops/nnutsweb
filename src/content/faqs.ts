@@ -71,7 +71,7 @@ export const auditFaqs: Faq[] = [
   },
   {
     q: "What data does the audit use?",
-    a: "Two kinds, always labelled. Measured: public information Instagram makes available for professional accounts, when we can read the profile. Self-reported: your own answers to a short self-check. We never ask for your password, and we don't estimate private data such as reach, saves, audience or sales from a link.",
+    a: "Two kinds, always labelled, from two separate checks. The question audit is self-reported: your own answers. The automated test is measured: public information Instagram makes available for professional accounts. We never ask for your password, and we don't estimate private data such as reach, saves, audience or sales from a link.",
   },
   {
     q: "How reliable is a self-reported score?",

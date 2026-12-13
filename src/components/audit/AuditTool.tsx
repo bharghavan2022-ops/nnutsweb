@@ -24,8 +24,11 @@ type State =
 const LIVE_STEPS = ["Validating the profile link", "Reading the public profile", "Assessing public signals"];
 const SELF_CHECK_STEPS = ["Validating the profile link", "Preparing your self-check"];
 
-export function AuditTool({ live = false }: { live?: boolean }) {
-  const steps = live ? LIVE_STEPS : SELF_CHECK_STEPS;
+type Mode = "self" | "automated";
+
+export function AuditTool({ mode }: { mode: Mode }) {
+  const automated = mode === "automated";
+  const steps = automated ? LIVE_STEPS : SELF_CHECK_STEPS;
   const [profile, setProfile] = useState("");
   const [consent, setConsent] = useState(false);
   const [fieldError, setFieldError] = useState<string>();
@@ -59,6 +62,7 @@ export function AuditTool({ live = false }: { live?: boolean }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         profile: handle,
+        mode,
         consent: true,
         form_started_at: startedAt.current || Date.now() - 10_000,
         company_website: "",
@@ -141,7 +145,7 @@ export function AuditTool({ live = false }: { live?: boolean }) {
   if (state.kind === "verdict" || state.kind === "ineligible") {
     const handle = state.kind === "verdict" ? state.verdict.handle : state.handle;
     const verdict = state.kind === "verdict" ? state.verdict : null;
-    const missing = verdict
+    const missing = verdict && !automated
       ? verdict.dimensions.filter((d) => d.status === "not_assessed" && d.key !== "growth" && questionsFor(d.key).length > 0).map((d) => d.key)
       : [];
 
@@ -150,16 +154,13 @@ export function AuditTool({ live = false }: { live?: boolean }) {
         {verdict ? (
           <Verdict
             verdict={verdict}
+            mode={mode}
             selfCheck={
               missing.length > 0 ? (
                 <SelfCheck
                   dimensions={missing}
                   measured={measuredSoFar(verdict)}
-                  intro={
-                    verdict.assessed_count === 0
-                      ? "We can't read this profile automatically right now, so here's the next best thing: answer a few questions about it and we'll build a scorecard from your answers. It's labelled self-reported, and the detailed audit checks it by hand."
-                      : "Public data can't show everything. Answer these and we'll add them to the scorecard, labelled self-reported so you can see what's measured and what's your word."
-                  }
+                  intro="Answer a few questions about the profile and we'll build a scorecard from your answers. It's labelled self-reported, and the detailed audit checks it by hand."
                   busy={selfBusy}
                   error={selfError}
                   onSubmit={(a) => submitSelfCheck(handle, a)}
@@ -231,9 +232,23 @@ export function AuditTool({ live = false }: { live?: boolean }) {
         <p id="audit-profile-error" className="mt-3 text-sm text-error">{fieldError}</p>
       ) : (
         <p id="audit-profile-hint" className="mt-3 text-sm text-muted">
-          {live
-            ? "Paste the profile link or @handle. Works best for public Business and Creator accounts."
-            : "Paste the profile link or @handle. We can't read Instagram automatically yet, so you'll answer a short self-check and get a scorecard built from it."}
+          {automated
+            ? "Paste the profile link or @handle. Works for public Business and Creator accounts."
+            : "Paste the profile link or @handle, then answer a short set of questions."}
+        </p>
+      )}
+
+      {!automated && (
+        <p className="mt-3 text-sm">
+          <a
+            href={automatedHref(profile)}
+            target="_blank"
+            rel="noopener"
+            className="link-underline hit-area text-ink"
+          >
+            The automated test for your profile <span aria-hidden>↗</span>
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
         </p>
       )}
 
@@ -284,8 +299,14 @@ function Ineligible({ handle, message }: { handle: string; message: string }) {
   );
 }
 
-function headline(v: AuditVerdict) {
-  if (v.status === "manual_review") return "This one needs a human eye.";
+/** Carries a valid typed handle over to the automated test tab. */
+function automatedHref(profile: string) {
+  const parsed = parseInstagramProfile(profile);
+  return parsed.ok ? `/9x-audit/automated?profile=${encodeURIComponent(parsed.handle)}` : "/9x-audit/automated";
+}
+
+function headline(v: AuditVerdict, mode: Mode) {
+  if (v.status === "manual_review") return mode === "self" ? "Answer these to get your scorecard." : "We couldn't read this profile right now.";
   if (v.overall_score !== null) return v.basis.measured === 0 ? "Here's your self-assessed scorecard." : "Here's how your profile scores.";
   return "A limited, but honest, first read.";
 }
@@ -299,7 +320,7 @@ function basisLine(v: AuditVerdict) {
   return parts.join(" · ");
 }
 
-function Verdict({ verdict, selfCheck }: { verdict: AuditVerdict; selfCheck: ReactNode }) {
+function Verdict({ verdict, mode, selfCheck }: { verdict: AuditVerdict; mode: Mode; selfCheck: ReactNode }) {
   const manual = verdict.status === "manual_review";
   const startHere = verdict.actions.slice(0, 3);
   const then = verdict.actions.slice(3);
@@ -309,7 +330,7 @@ function Verdict({ verdict, selfCheck }: { verdict: AuditVerdict; selfCheck: Rea
       <div className="grid-12 gap-y-8 border-b border-line pb-12">
         <div className="col-span-12 md:col-span-8">
           <p className="eyebrow text-muted">Quick verdict · @{verdict.handle}</p>
-          <h2 className="mt-4 max-w-[18ch] text-h2 font-semibold">{headline(verdict)}</h2>
+          <h2 className="mt-4 max-w-[18ch] text-h2 font-semibold">{headline(verdict, mode)}</h2>
           {verdict.band && (
             <p className="mt-5 max-w-[56ch] text-lead text-muted">
               <span className="font-semibold text-ink">{verdict.band.label}.</span> {verdict.band.meaning}
@@ -352,7 +373,9 @@ function Verdict({ verdict, selfCheck }: { verdict: AuditVerdict; selfCheck: Rea
       {!manual && (verdict.strengths.length > 0 || verdict.insights.length > 0) && (
         <div className="grid gap-px border-b border-line bg-line md:grid-cols-2">
           <FindingList title="What's working" items={verdict.strengths} empty="We didn't find clear strengths in what we could check." />
-          <FindingList title="From your own posts" items={verdict.insights} empty="Nothing stands out in the recent public posts we could read." accent />
+          {verdict.basis.measured > 0 && (
+            <FindingList title="From your own posts" items={verdict.insights} empty="Nothing stands out in the recent public posts we could read." accent />
+          )}
         </div>
       )}
 
@@ -390,7 +413,14 @@ function Verdict({ verdict, selfCheck }: { verdict: AuditVerdict; selfCheck: Rea
         </section>
       )}
 
-      <p className="mt-8 max-w-[75ch] text-sm leading-relaxed text-muted">{verdict.disclaimer}</p>
+      {!(manual && mode === "self") && (
+        <p className="mt-8 max-w-[75ch] text-sm leading-relaxed text-muted">{verdict.disclaimer}</p>
+      )}
+      {manual && mode === "automated" && (
+        <Link href="/9x-audit#audit" className="link-underline mt-4 inline-block text-sm text-ink">
+          Take the question audit instead
+        </Link>
+      )}
 
       {!manual && (
         <details className="mt-6 max-w-[75ch] text-sm text-muted print:hidden">

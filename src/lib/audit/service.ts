@@ -16,7 +16,7 @@ export type AuditOutcome =
 const CACHE_TTL_MS = 6 * 60 * 60_000;
 const cache = new Map<string, { at: number; profile: PublicProfile }>();
 
-export async function runAudit(handle: string, ipHash: string | null, answers: Answers = {}): Promise<AuditOutcome> {
+export async function runAudit(handle: string, ipHash: string | null, answers: Answers = {}, mode: "self" | "automated" = "automated"): Promise<AuditOutcome> {
   const store = getLeadStore();
   const withAnswers = Object.keys(answers).length > 0;
   const save = async (verdict: AuditVerdict, mode: "automated" | "manual", status: "assessed" | "limited" | "manual_review" | "error", extra: Record<string, unknown> = {}) => {
@@ -31,6 +31,12 @@ export async function runAudit(handle: string, ipHash: string | null, answers: A
     });
     return id;
   };
+
+  // Question audit: built only from the visitor's answers, so Instagram is never called.
+  if (mode === "self") {
+    const verdict = manualReviewVerdict(handle, new Date(), answers);
+    return { kind: "verdict", auditRunId: await save(verdict, "manual", verdict.status), verdict };
+  }
 
   const hit = cache.get(handle);
   if (hit && Date.now() - hit.at < CACHE_TTL_MS) {

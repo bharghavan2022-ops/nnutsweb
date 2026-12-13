@@ -138,6 +138,8 @@ export type Enquiry = z.output<typeof enquirySchema>;
 
 export const auditCheckSchema = z
   .object({
+    /** "self" = question audit, Instagram is not read. Default: automated test. */
+    mode: z.enum(["self", "automated"]).optional(),
     profile: z.string().trim().min(1, "Paste your Instagram profile link").max(300),
     consent: z.literal(true, { message: "Please confirm you are authorised to request this audit" }),
     // Optional self-check answers. Validated against the question bank by parseAnswers().
