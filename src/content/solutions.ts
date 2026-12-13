@@ -57,6 +57,7 @@ export const solutions: Solution[] = [
     deliverables: [
       "Growth and channel strategy",
       "Social media management",
+      "Social and ad creatives",
       "Campaign planning and launch",
       "Content calendars and production",
       "Performance marketing consultation",
@@ -99,6 +100,8 @@ export const solutions: Solution[] = [
     deliverables: [
       "TV and digital commercials",
       "Brand films",
+      "Concept development and scripting",
+      "Reels and ad films",
       "Product and lifestyle photography",
       "Motion graphics",
       "Editing and post-production",
@@ -118,9 +121,9 @@ export const solutions: Solution[] = [
     title: "Branding & Design",
     seoTitle: "Branding & Packaging Design in Chennai",
     metaDescription:
-      "Brand identity, packaging and campaign design from NNUTS Media in Chennai, with guidelines and templates that keep every touchpoint consistent.",
-    short: "Identity, packaging, campaign design and collateral.",
-    scope: ["Identity", "Packaging", "Campaign design", "Collateral"],
+      "Brand identity, packaging, website and app design from NNUTS Media in Chennai, with guidelines and templates that keep every touchpoint consistent.",
+    short: "Identity, packaging, web and app design, and collateral.",
+    scope: ["Identity", "Packaging", "Web & app design", "Campaign design", "Collateral"],
     headline: "More than a logo. Built to hold up everywhere.",
     intro:
       "Identity, packaging and design systems built around a clear position — so every touchpoint looks like it came from the same confident company.",
@@ -143,8 +146,10 @@ export const solutions: Solution[] = [
       "Packaging design",
       "Campaign design",
       "Brand guidelines",
-      "Print and digital collateral",
-      "Templates and toolkits",
+      "Website design and wireframes",
+      "App interfaces and user flows",
+      "Print design and marketing collateral",
+      "Reusable templates",
     ],
     outcomes: [
       "A distinctive, consistent identity",

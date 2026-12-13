@@ -21,6 +21,8 @@ const principles = [
   { title: "Built to land, not just run.", body: "Good-looking is the easy part. We judge the work on whether people noticed it, saved it, talked about it — and whether it moved the business." },
   { title: "Straight about results.", body: "We show what we did and what happened. If we can't back a number up, we don't put it on the page." },
   { title: "Easy to work with.", body: "Clear plans, quick replies, straight answers. You should always know what's happening and why." },
+  { title: "We take it personally.", body: "A team that genuinely cares. If a project doesn't feel right to us, it doesn't go out." },
+  { title: "Ideas taken all the way.", body: "Good ideas are everywhere. Seeing them through to finished work is what sets us apart." },
 ];
 
 const process = [

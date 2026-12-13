@@ -59,7 +59,11 @@ export function SiteFooter() {
                 <ul className="mt-5 space-y-3 [overflow-wrap:anywhere] text-paper/85">
                   {contact.email && (
                     <li>
-                      <a className="link-underline hit-area hover:text-paper" href={`mailto:${contact.email}`}>{contact.email}</a>
+                      <a className="link-underline hit-area hover:text-paper" href={`mailto:${contact.email}`}>
+                        {/* If it has to wrap, wrap after the @, not mid-word. */}
+                        {contact.email.split("@")[0]}@<wbr />
+                        {contact.email.split("@")[1]}
+                      </a>
                     </li>
                   )}
                   {contact.phone && (

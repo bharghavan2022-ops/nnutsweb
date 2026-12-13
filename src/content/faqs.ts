@@ -32,7 +32,9 @@ export function solutionFaqs(s: Solution): Faq[] {
       q: isGrowth ? "How is growth work priced?" : "How much does a creative project cost?",
       a: isGrowth
         ? "Growth work is usually a monthly retainer. The exact scope and cost depend on your channels and goals, so we agree them after reading your brief."
-        : "Cost depends on the scope, the formats and the timeline. Pre-production gives you a schedule and budget you can see before the shoot, and a short brief with your budget range is enough to start.",
+        : s.slug === "creative-production"
+          ? "Cost depends on the scope, the formats and the timeline. Pre-production gives you a schedule and budget you can see before the shoot, and a short brief with your budget range is enough to start."
+          : "Cost depends on the scope and the timeline. We agree both after reading your brief, and a short brief with your budget range is enough to start.",
     },
     {
       q: `How do I get started with ${s.title.toLowerCase()}?`,

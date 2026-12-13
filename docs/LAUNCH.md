@@ -26,6 +26,8 @@ The old Wix site still serves `nnutsmedia.com`.
 - [ ] Permission to show each client and their work.
 - [ ] A source for every number on the site.
 - [ ] Founding story.
+- [ ] Confirm these are still offered (copied from the old site on 13 December 2026): website and wireframe design,
+      app interfaces and user flows, scripting, reels and ad films, social and ad creatives, print design.
 - [ ] 9X Audit questions, weights and score bands.
 - [ ] Privacy notice: legal review, registered company name, contact for privacy requests.
       Remove the "Draft — pending legal review" label once approved.

@@ -50,6 +50,19 @@
     font-family: var(--font-sans);
     font-feature-settings: "ss01", "cv11";
   }
+  /* No single stranded words: even out headings, tidy the last line of running text. */
+  h1,
+  h2,
+  h3,
+  .text-h3 {
+    text-wrap: balance;
+  }
+  p,
+  li,
+  dd,
+  figcaption {
+    text-wrap: pretty;
+  }
   ::selection {
     background: var(--color-signal);
     color: var(--color-paper);

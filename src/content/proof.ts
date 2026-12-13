@@ -18,7 +18,7 @@ export const team = [
 
 /** As published on the current site’s About page. */
 export const crewIntro =
-  "We’re the NNUTS crew, a bunch of creatives who are passionate about scaling businesses. We’ve got a diverse range of backgrounds and expertise, but we all share a love for all things creative. Together, we’re a tight-knit team that’s always up for a challenge and committed to delivering impacting results for our clients.";
+  "We’re the NNUTS crew, a bunch of creatives who are passionate about scaling businesses. We’ve got a diverse range of backgrounds and expertise, but we all share a love for all things creative. Together, we’re a tight-knit team that’s always up for a challenge and committed to delivering impactful results for our clients.";
 
 export const testimonials = [
   {
