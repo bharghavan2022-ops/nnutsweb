@@ -1,13 +1,12 @@
-/**
- * PLACEHOLDER wordmark set in the brand typeface. Replace with the approved
- * logo files once the identity direction is signed off (brief: "Before development starts").
- */
+import { MARK_PATH, MARK_VIEWBOX } from "./mark";
+
+/** The NNUTS Media mark. Takes the surrounding text colour and scales with font size. */
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-flex items-baseline gap-1.5 text-[1.35rem] font-bold leading-none tracking-[-0.05em] ${className}`}>
-      NNUTS
-      <span aria-hidden className="inline-block size-2 translate-y-[-1px] rounded-full bg-signal" />{" "}
-      <span className="serif-accent text-[1.2rem] font-normal tracking-[-0.01em]">Media</span>
+    <span className={`inline-flex text-[1.35rem] leading-none ${className}`}>
+      <svg role="img" aria-label="NNUTS Media" viewBox={MARK_VIEWBOX} fill="currentColor" className="h-[1.1em] w-auto">
+        <path d={MARK_PATH} />
+      </svg>
     </span>
   );
 }
