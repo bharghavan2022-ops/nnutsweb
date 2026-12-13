@@ -8,6 +8,12 @@ because none were measured: those need Search Console data after launch or a pai
 
 ---
 
+**13 Dec 2026 re-check against the old site:** every old sitemap URL redirects or resolves; contacts and social
+profiles all present. Services published only on the old site (web and app design, scripting, reels, ad creatives,
+print design) and two "what sets us apart" points were carried over. Case studies are condensed rewrites, not
+verbatim copies. The logo is now in the Organization schema. Search Console, Bing, analytics and a Google Business
+Profile still need account access, so nothing here has been measured in search or AI answers.
+
 ## 1. Baseline audit (what was found, with evidence)
 
 Evidence: a crawl of all 24 sitemap URLs on `nnutsweb.vercel.app` (title, description, canonical, headings, schema, alt text, status), plus code review.

@@ -82,7 +82,11 @@ export function organization(): Node {
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: `${site.name} services`,
-      itemListElement: solutions.map((s) => ({ "@type": "Offer", itemOffered: ref(ids.service(s.slug)) })),
+      // Named here too, so a crawler reading one page knows what each service is.
+      itemListElement: solutions.map((s) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", "@id": ids.service(s.slug), name: s.title, url: abs(`/solutions/${s.slug}`) },
+      })),
     },
     ...(contact.socials.length ? { sameAs: contact.socials.map((s) => s.href) } : {}),
   };
