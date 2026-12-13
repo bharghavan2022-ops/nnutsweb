@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { AuditRunRecord, EnquiryRecord, LeadStore } from "./types";
+import { RETENTION_DAYS, type AuditRunRecord, type EnquiryRecord, type LeadStore } from "./types";
 
 /**
  * Development-only store: a JSON file at ./.data/leads.json that mirrors the
@@ -119,6 +119,19 @@ export function createFileStore(file = path.join(/*turbopackIgnore: true*/ proce
 
     async getAuditRun(id) {
       return (await load()).audit_runs.find((r) => r.id === id) ?? null;
+    },
+
+    purgeExpired() {
+      return withDb((db) => {
+        const older = (iso: string, days: number) => Date.now() - Date.parse(iso) > days * 86_400_000;
+        const audits = db.audit_runs.length;
+        db.audit_runs = db.audit_runs.filter(
+          (r) => !older(r.created_at, RETENTION_DAYS.unusedAudit) || db.enquiries.some((e) => e.audit_run_id === r.id),
+        );
+        const enquiries = db.enquiries.length;
+        db.enquiries = db.enquiries.filter((e) => e.status !== "spam" || !older(e.created_at, RETENTION_DAYS.spamEnquiry));
+        return { audit_runs_deleted: audits - db.audit_runs.length, spam_enquiries_deleted: enquiries - db.enquiries.length };
+      });
     },
 
     async ping() {

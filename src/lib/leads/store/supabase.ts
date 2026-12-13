@@ -1,5 +1,5 @@
 import "server-only";
-import type { AuditRunRecord, EnquiryRecord, LeadStore, SubmitResult } from "./types";
+import { RETENTION_DAYS, type AuditRunRecord, type EnquiryRecord, type LeadStore, type PurgeResult, type SubmitResult } from "./types";
 
 /**
  * Supabase adapter over PostgREST using the service-role key (server only).
@@ -70,6 +70,13 @@ export function createSupabaseStore(cfg: { url: string; key: string }): LeadStor
         `audit_runs?select=handle,mode,status,assessed_count,overall_score,result&id=eq.${encodeURIComponent(id)}&limit=1`,
       );
       return rows[0] ?? null;
+    },
+
+    purgeExpired() {
+      return call<PurgeResult>("rpc/purge_expired", {
+        method: "POST",
+        body: JSON.stringify({ audit_days: RETENTION_DAYS.unusedAudit, spam_days: RETENTION_DAYS.spamEnquiry }),
+      });
     },
 
     async ping() {

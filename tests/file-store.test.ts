@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -56,5 +56,27 @@ describe("file lead store (dev)", () => {
     expect(await store.getAuditRun("nope")).toBeNull();
     const db = JSON.parse(await readFile(path.join(dir, "leads.json"), "utf8"));
     expect(db.enquiries[0].notification_status).toBe("sent");
+  });
+});
+
+describe("retention", () => {
+  it("deletes only unused audits past 90 days and spam past 30", async () => {
+    const file = path.join(dir, "leads.json");
+    const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
+    const audit = (id: string, age: number) => ({ id, handle: id, mode: "manual", status: "manual_review", assessed_count: 0, overall_score: null, result: {}, created_at: daysAgo(age) });
+    const enquiry = (id: string, status: string, age: number, audit_run_id?: string) => ({ ...rec(), id, contact_id: "c", status, audit_run_id, created_at: daysAgo(age) });
+    await writeFile(
+      file,
+      JSON.stringify({
+        contacts: [],
+        audit_runs: [audit("old-unused", 91), audit("old-used", 200), audit("recent", 89)],
+        enquiries: [enquiry("old-spam", "spam", 31), enquiry("new-spam", "spam", 29), enquiry("old-real", "new", 400, "old-used")],
+      }),
+    );
+
+    expect(await createFileStore(file).purgeExpired()).toEqual({ audit_runs_deleted: 1, spam_enquiries_deleted: 1 });
+    const db = JSON.parse(await readFile(file, "utf8"));
+    expect(db.audit_runs.map((r: { id: string }) => r.id)).toEqual(["old-used", "recent"]);
+    expect(db.enquiries.map((e: { id: string }) => e.id)).toEqual(["new-spam", "old-real"]);
   });
 });

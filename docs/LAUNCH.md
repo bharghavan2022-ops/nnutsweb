@@ -6,7 +6,7 @@ The old Wix site still serves `nnutsmedia.com`.
 ## Done
 
 - Site built and deployed; enquiry forms save to Supabase and email `accounts@nnutsmedia.com`.
-- Daily keep-alive job running (08:30 IST).
+- Daily keep-alive job running (08:30 IST). It also deletes unused audit records after 90 days and spam after 30.
 - Email domain verified (Resend).
 - Every page in the old site's sitemap redirects to a matching new page.
 - 24 pages checked: titles, descriptions, canonicals, one heading each, image alt text, no broken links.
@@ -36,11 +36,10 @@ The old Wix site still serves `nnutsmedia.com`.
 - [ ] Cloudflare Turnstile keys for spam protection → `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
 - [ ] Meta access token for the live 9X Audit (see `BACKEND.md`). Optional for launch.
 
-**Decision**
+**Known gap**
 
-- [ ] Automatic data deletion. The privacy notice says unused audit records go after 90 days and spam after
-      30 days, but no schedule is confirmed (`BACKEND.md`, "Retention"). Oldest audit records date from
-      30 November 2026, so the first are due at the end of February 2027.
+- [ ] Deleting an old spam enquiry leaves the sender's contact row (name, email) behind. Needs a small SQL change
+      to `purge_expired` if the privacy notice should cover it.
 
 ## Launch day
 

@@ -57,6 +57,16 @@ export interface LeadStore {
   /** The saved audit run, so the owner alert can include the visitor's scorecard. Null if not found. */
   getAuditRun(id: string): Promise<AuditRunRecord | null>;
   ping(): Promise<boolean>;
+  /** Deletes what the privacy notice says we don't keep. See RETENTION_DAYS. */
+  purgeExpired(): Promise<PurgeResult>;
+}
+
+/** Must match the periods stated on the privacy page. */
+export const RETENTION_DAYS = { unusedAudit: 90, spamEnquiry: 30 } as const;
+
+export interface PurgeResult {
+  audit_runs_deleted: number;
+  spam_enquiries_deleted: number;
 }
 
 export class StoreUnavailableError extends Error {}

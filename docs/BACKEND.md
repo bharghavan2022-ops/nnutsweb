@@ -68,7 +68,7 @@ Migration: [`supabase/migrations/20261127000000_leads.sql`](../supabase/migratio
   **Duplicate handling:** a repeat on the same route within 30 days is stored with
   `is_duplicate = true` and `duplicate_of` set. It is never dropped, and the email subject is prefixed `[Repeat]`.
 - `lead_pipeline`: team-facing view (open it in the Supabase table editor).
-- `purge_expired(audit_days, spam_days)`: retention. Schedule with pg_cron.
+- `purge_expired(audit_days, spam_days)`: retention. Run daily by the `/api/health` cron.
 - RLS is on with no policies, so only the server's service-role key can read or write. The anon key exposes nothing.
 
 ## Security & privacy
@@ -155,8 +155,8 @@ To turn it on:
    then set `META_GRAPH_ACCESS_TOKEN` + `META_IG_BUSINESS_ACCOUNT_ID`.
    Check them first with `node scripts/verify-meta.mjs yourhandle` (read-only), with the values in `.env.local`.
    Add them to Vercel and redeploy. `/api/health` then reports `instagramAudit: "automated"`.
-6. **Retention:** enable pg_cron in Supabase, then run
-   `select cron.schedule('purge', '0 3 * * *', $$select purge_expired(90, 30)$$);`
+6. **Retention:** nothing to set up. The daily Vercel cron on `/api/health` calls `purge_expired(90, 30)`
+   and logs `[retention] purged {...}`. If you change the periods, change the privacy page too.
 
 ```
 npm install
