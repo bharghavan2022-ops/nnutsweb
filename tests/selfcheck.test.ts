@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { PublicProfile } from "@/lib/audit/provider";
 import { DIMENSIONS, MIN_ASSESSED_FOR_SCORE, SELF_CHECK, SCORED_DIMENSIONS } from "@/lib/audit/rubric";
 import { manualReviewVerdict, scoreProfile } from "@/lib/audit/score";
-import { parseAnswers, scoreSelfCheck, type Answers } from "@/lib/audit/selfcheck";
+import { liveScore, parseAnswers, scoreSelfCheck, type Answers } from "@/lib/audit/selfcheck";
 
 const NOW = new Date("2026-12-09T12:00:00Z");
 
@@ -153,5 +153,39 @@ describe("verdicts with self-check", () => {
       expect(v.band === null).toBe(v.overall_score === null);
     }
     expect(DIMENSIONS.length).toBe(9);
+  });
+});
+
+describe("liveScore", () => {
+  const every = (pick: "first" | "last"): Answers =>
+    Object.fromEntries(
+      SELF_CHECK.map((q) => {
+        const o = pick === "first" ? q.options[0] : q.options[q.options.length - 1];
+        return [q.id, q.type === "single" ? o.id : pick === "first" ? q.options.map((x) => x.id) : []];
+      }),
+    );
+
+  it("matches the server verdict once everything is answered", () => {
+    for (const pick of ["first", "last"] as const) {
+      const live = liveScore(every(pick));
+      const final = manualReviewVerdict("brand", new Date(), every(pick));
+      expect(live.overall).toBe(final.overall_score);
+      expect(live.assessed).toBe(final.assessed_count);
+      expect(live.band).toBe(final.band?.label ?? null);
+      expect(live.topGap?.title).toBe(final.actions[0]?.title);
+    }
+  });
+
+  it("scores nothing before a single-choice answer, even with tick-lists pre-filled", () => {
+    const ticks = Object.fromEntries(SELF_CHECK.filter((q) => q.type === "multi").map((q) => [q.id, [] as string[]]));
+    expect(liveScore(ticks)).toMatchObject({ assessed: 0, overall: null, topGap: null });
+  });
+
+  it("counts measured areas toward the threshold and never overwrites them", () => {
+    const measured = { areas: { optimisation: 90, engagement: 40, consistency: 70, content_strategy: 60, conversion: 50 }, actions: [] };
+    const live = liveScore(every("first"), measured);
+    expect(live.areas.optimisation).toBe(90);
+    expect(live.assessed).toBe(SCORED_DIMENSIONS.length);
+    expect(liveScore({}, measured).overall).toBeNull();
   });
 });

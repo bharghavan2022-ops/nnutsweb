@@ -153,6 +153,8 @@ To turn it on:
 5. **9X automated audit (optional):** create a Meta app, connect NNUTS' Instagram professional account,
    get a long-lived token with `instagram_basic` and `pages_read_engagement` (and App Review for business discovery),
    then set `META_GRAPH_ACCESS_TOKEN` + `META_IG_BUSINESS_ACCOUNT_ID`.
+   Check them first with `node scripts/verify-meta.mjs yourhandle` (read-only), with the values in `.env.local`.
+   Add them to Vercel and redeploy. `/api/health` then reports `instagramAudit: "automated"`.
 6. **Retention:** enable pg_cron in Supabase, then run
    `select cron.schedule('purge', '0 3 * * *', $$select purge_expired(90, 30)$$);`
 

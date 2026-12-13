@@ -21,9 +21,11 @@ type State =
   | { kind: "ineligible"; handle: string; message: string; auditRunId: string }
   | { kind: "error"; message: string };
 
-const STEPS = ["Validating the profile link", "Checking what data is accessible", "Assessing public signals"];
+const LIVE_STEPS = ["Validating the profile link", "Reading the public profile", "Assessing public signals"];
+const SELF_CHECK_STEPS = ["Validating the profile link", "Preparing your self-check"];
 
 export function AuditTool({ live = false }: { live?: boolean }) {
+  const steps = live ? LIVE_STEPS : SELF_CHECK_STEPS;
   const [profile, setProfile] = useState("");
   const [consent, setConsent] = useState(false);
   const [fieldError, setFieldError] = useState<string>();
@@ -46,9 +48,9 @@ export function AuditTool({ live = false }: { live?: boolean }) {
   useEffect(() => {
     if (state.kind !== "loading") return;
     setStep(0);
-    const t = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 900);
+    const t = setInterval(() => setStep((s) => Math.min(s + 1, steps.length - 1)), 900);
     return () => clearInterval(t);
-  }, [state.kind]);
+  }, [state.kind, steps.length]);
 
   /** One request shape for both the first read and the self-check re-score. */
   async function post(handle: string, answers?: Answers) {
@@ -152,6 +154,7 @@ export function AuditTool({ live = false }: { live?: boolean }) {
               missing.length > 0 ? (
                 <SelfCheck
                   dimensions={missing}
+                  measured={measuredSoFar(verdict)}
                   intro={
                     verdict.assessed_count === 0
                       ? "We can't read this profile automatically right now, so here's the next best thing: answer a few questions about it and we'll build a scorecard from your answers. It's labelled self-reported, and the detailed audit checks it by hand."
@@ -244,7 +247,7 @@ export function AuditTool({ live = false }: { live?: boolean }) {
       <div aria-live="polite" className="mt-8">
         {loading && (
           <ol className="space-y-2">
-            {STEPS.map((s, i) => (
+            {steps.map((s, i) => (
               <li key={s} className={`flex items-center gap-3 text-sm transition-opacity ${i <= step ? "opacity-100" : "opacity-30"}`}>
                 <span className={`size-2 rounded-full ${i < step ? "bg-ink" : i === step ? "animate-pulse bg-signal" : "bg-ink/30"}`} />
                 {s}
@@ -258,6 +261,13 @@ export function AuditTool({ live = false }: { live?: boolean }) {
       </div>
     </form>
   );
+}
+
+/** What public data already settled, for the running total in the self-check. */
+function measuredSoFar(verdict: AuditVerdict) {
+  const areas: Partial<Record<DimensionKey, number>> = {};
+  for (const d of verdict.dimensions) if (d.status === "assessed" && d.evidence === "measured") areas[d.key] = d.score;
+  return { areas, actions: verdict.actions.filter((a) => a.evidence === "measured") };
 }
 
 function Ineligible({ handle, message }: { handle: string; message: string }) {

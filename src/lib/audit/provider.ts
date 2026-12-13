@@ -57,7 +57,9 @@ export async function fetchPublicProfile(handle: string): Promise<FetchOutcome> 
 
     if (body.error) {
       // 110 / 2207013 / 100: user not found, not a professional account, or not accessible.
-      if ([100, 110].includes(body.error.code ?? -1) || body.error.error_subcode === 2207013) {
+      // 100 with subcode 33 is different: our own account ID or permissions are wrong, and
+      // telling the visitor their profile is private would be false.
+      if (body.error.error_subcode !== 33 && ([100, 110].includes(body.error.code ?? -1) || body.error.error_subcode === 2207013)) {
         return { kind: "not_found_or_ineligible" };
       }
       // 4, 17, 32, 613: rate limited — treat as temporarily unavailable.

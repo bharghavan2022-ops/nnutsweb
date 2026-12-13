@@ -1,8 +1,16 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
-import { DIMENSIONS, questionsFor, type DimensionKey, type SelfCheckQuestion } from "@/lib/audit/rubric";
-import type { Answers } from "@/lib/audit/selfcheck";
+import {
+  DIMENSIONS,
+  MIN_ASSESSED_FOR_SCORE,
+  SCORED_DIMENSIONS,
+  questionsFor,
+  type ActionTemplate,
+  type DimensionKey,
+  type SelfCheckQuestion,
+} from "@/lib/audit/rubric";
+import { liveScore, type Answers, type LiveScore } from "@/lib/audit/selfcheck";
 import { Turnstile, turnstileEnabled } from "@/components/forms/Turnstile";
 import { Arrow, buttonClasses } from "@/components/ui/Button";
 
@@ -21,8 +29,11 @@ export function SelfCheck({
   onSubmit,
   onToken,
   resetKey,
+  measured,
 }: {
   dimensions: DimensionKey[];
+  /** Areas already scored from public data, so the running total includes them. */
+  measured?: { areas: Partial<Record<DimensionKey, number>>; actions: ActionTemplate[] };
   intro: string;
   busy: boolean;
   error?: string;
@@ -35,6 +46,8 @@ export function SelfCheck({
   // Tick-lists start empty (a valid answer: nothing ticked). Single-choice questions must be answered.
   const [answers, setAnswers] = useState<Answers>(() => Object.fromEntries(all.filter((q) => q.type === "multi").map((q) => [q.id, [] as string[]])));
   const remaining = all.filter((q) => !isSingleAnswered(q, answers)).length;
+
+  const running = liveScore(answers, measured);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -50,7 +63,10 @@ export function SelfCheck({
       <div className="mt-10 space-y-12">
         {groups.map((g) => (
           <fieldset key={g.key}>
-            <legend className="eyebrow border-b border-ink pb-3 text-ink">{label(g.key)}</legend>
+            <legend className="eyebrow flex w-full items-baseline justify-between gap-4 border-b border-ink pb-3 text-ink">
+              <span>{label(g.key)}</span>
+              {running.areas[g.key] !== undefined && <span className="tabular-nums">{running.areas[g.key]}/100</span>}
+            </legend>
             <div className="mt-6 space-y-8">
               {g.questions.map((q) => (
                 <Question
@@ -71,6 +87,8 @@ export function SelfCheck({
         </div>
       )}
 
+      <RunningScore running={running} />
+
       <div aria-live="polite" className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
         <button type="submit" disabled={remaining > 0 || busy} className={buttonClasses("primary", "lg")}>
           {busy ? "Building your scorecard…" : "Build my scorecard"} {!busy && <Arrow />}
@@ -83,6 +101,46 @@ export function SelfCheck({
         self-reported, never mixed with what we measure.
       </p>
     </form>
+  );
+}
+
+/** Stays in view while answering, so every tap visibly moves the score. */
+function RunningScore({ running }: { running: LiveScore }) {
+  const total = SCORED_DIMENSIONS.length;
+  const toGo = MIN_ASSESSED_FOR_SCORE - running.assessed;
+  return (
+    <div className="sticky bottom-3 z-10 mt-10 rounded-3xl border border-ink bg-paper px-5 py-4 shadow-lg md:px-7">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <p role="status" className="text-sm">
+          <span className="eyebrow mr-3 text-muted">Live score</span>
+          {running.overall !== null ? (
+            <>
+              <span className="text-2xl font-semibold tabular-nums">{running.overall}</span>
+              <span className="text-muted"> / 100 · {running.band}</span>
+            </>
+          ) : (
+            <span className="font-medium">
+              Answer {toGo} more {toGo === 1 ? "area" : "areas"} to see it
+            </span>
+          )}
+        </p>
+        <p className="text-xs text-muted">
+          {running.assessed} of {total} areas
+        </p>
+      </div>
+      <div aria-hidden className="mt-3 grid grid-cols-8 gap-1">
+        {SCORED_DIMENSIONS.map((d) => (
+          <span key={d.key} title={d.label} className="h-1.5 overflow-hidden rounded-full bg-ink/10">
+            <span className="block h-full rounded-full bg-ink transition-[width] duration-300" style={{ width: `${running.areas[d.key] ?? 0}%` }} />
+          </span>
+        ))}
+      </div>
+      {running.topGap && (
+        <p className="mt-2 truncate text-sm text-muted">
+          Biggest gap so far: <span className="text-ink">{running.topGap.title}</span>
+        </p>
+      )}
+    </div>
   );
 }
 

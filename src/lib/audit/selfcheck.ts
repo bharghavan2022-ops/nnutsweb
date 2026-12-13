@@ -1,4 +1,14 @@
-import { GAP_BELOW, SELF_CHECK, questionsFor, type ActionTemplate, type DimensionKey, type SelfCheckQuestion } from "./rubric";
+import {
+  GAP_BELOW,
+  MIN_ASSESSED_FOR_SCORE,
+  SCORED_DIMENSIONS,
+  SELF_CHECK,
+  bandFor,
+  questionsFor,
+  type ActionTemplate,
+  type DimensionKey,
+  type SelfCheckQuestion,
+} from "./rubric";
 
 /** question id → option id (single) or option ids (multi). */
 export type Answers = Record<string, string | string[]>;
@@ -68,4 +78,42 @@ export function scoreSelfCheck(dimension: DimensionKey, answers: Answers): SelfC
   }
 
   return { score: Math.round(scores.reduce((s, n) => s + n, 0) / scores.length), signals, actions };
+}
+
+const EFFORT_RANK = { quick: 0, month: 1, ongoing: 2 } as const;
+
+export interface LiveScore {
+  /** Score per area that can be scored right now, measured or self-reported. */
+  areas: Partial<Record<DimensionKey, number>>;
+  assessed: number;
+  /** Null until enough areas are covered, exactly as in the final verdict. */
+  overall: number | null;
+  band: string | null;
+  topGap: ActionTemplate | null;
+}
+
+/**
+ * The running scorecard shown while the visitor answers. It follows the same rules
+ * as the server verdict (see score.ts), so the preview can't disagree with the result.
+ */
+export function liveScore(
+  answers: Answers,
+  measured: { areas: Partial<Record<DimensionKey, number>>; actions: ActionTemplate[] } = { areas: {}, actions: [] },
+): LiveScore {
+  const areas: Partial<Record<DimensionKey, number>> = { ...measured.areas };
+  const actions = [...measured.actions];
+
+  for (const { key } of SCORED_DIMENSIONS) {
+    if (areas[key] !== undefined) continue;
+    const self = scoreSelfCheck(key, answers);
+    if (!self) continue;
+    areas[key] = self.score;
+    actions.push(...self.actions);
+  }
+
+  const scores = Object.values(areas) as number[];
+  const overall = scores.length >= MIN_ASSESSED_FOR_SCORE ? Math.round(scores.reduce((s, n) => s + n, 0) / scores.length) : null;
+  actions.sort((a, b) => b.impact - a.impact || EFFORT_RANK[a.effort] - EFFORT_RANK[b.effort]);
+
+  return { areas, assessed: scores.length, overall, band: overall === null ? null : bandFor(overall).label, topGap: actions[0] ?? null };
 }
