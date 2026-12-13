@@ -5,7 +5,8 @@ The old Wix site still serves `nnutsmedia.com`.
 
 ## Done
 
-- Site built and deployed; enquiry forms save to Supabase and email `accounts@nnutsmedia.com`.
+- Site built and deployed; enquiry forms save to Supabase. Growth and creative enquiries email
+  `accounts@nnutsmedia.com`; audit manual-review requests email `nnuts.media@gmail.com` (`OWNER_AUDIT_EMAIL`).
 - Daily keep-alive job running (08:30 IST). It also deletes unused audit records after 90 days and spam after 30.
 - Email domain verified (Resend).
 - Every page in the old site's sitemap redirects to a matching new page.
