@@ -30,6 +30,17 @@ const legacyRedirects = [
   ["/work/capri-allee:suffix(.*)", "/work/job-booster-india"],
 ] as const;
 
+/**
+ * Send visitors on Vercel's free address to our own domain. /api stays put (the daily cron uses it),
+ * and preview deployments have other hostnames. Temporary (307) because the target changes at launch.
+ */
+const vercelHostForward = {
+  source: "/:path((?!api/).*)",
+  has: [{ type: "host" as const, value: "nnutsweb.vercel.app" }],
+  destination: "https://new.nnutsmedia.com/:path",
+  permanent: false,
+};
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // AVIF first (smallest), WebP fallback for browsers without AVIF.
@@ -38,7 +49,7 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   async redirects() {
-    return legacyRedirects.map(([source, destination]) => ({ source, destination, permanent: true }));
+    return [vercelHostForward, ...legacyRedirects.map(([source, destination]) => ({ source, destination, permanent: true }))];
   },
 };
 

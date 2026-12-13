@@ -46,6 +46,7 @@ The old Wix site still serves `nnutsmedia.com`.
 1. In Vercel, set `NEXT_PUBLIC_SITE_URL=https://nnutsmedia.com`, `NEXT_PUBLIC_SITE_INDEXABLE=true`
    and `NEXT_PUBLIC_SHOW_PLACEHOLDERS=false`, then redeploy.
 2. In Vercel → Domains, make `www.nnutsmedia.com` redirect to `nnutsmedia.com`.
+   In `next.config.ts`, point `vercelHostForward` at `nnutsmedia.com` (it sends `nnutsweb.vercel.app` to `new.` today).
 3. In Wix DNS, replace the apex A records and the `www` CNAME with the values Vercel shows.
    Write the old values down first. **Do not touch MX or the Resend records.**
 4. Check: both addresses load over HTTPS, a test enquiry arrives, `/robots.txt` allows crawling.
