@@ -49,6 +49,8 @@ export function organization(): Node {
     alternateName: site.alternateName,
     url: site.url,
     description: site.definition,
+    logo: `${site.url}/apple-icon`,
+    image: `${site.url}/opengraph-image`,
     ...(contact.email ? { email: contact.email } : {}),
     ...(contact.phone ? { telephone: contact.phone.replace(/\s/g, "") } : {}),
     ...(contact.address
