@@ -1,4 +1,5 @@
-import { CtaBand } from "@/components/sections/CtaBand";
+import Link from "next/link";
+import { CtaBand }from "@/components/sections/CtaBand";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumb, graph, webPage } from "@/lib/seo/schema";
@@ -27,7 +28,22 @@ export default function WorkPage() {
       />
       <section className="container-x pb-24 pt-10 md:pb-32 md:pt-20">
         <div className="grid-12 gap-y-8">
-          <p className="eyebrow col-span-12 text-muted md:col-span-3">Work</p>
+          <div className="col-span-12 md:col-span-3">
+            <p className="eyebrow text-muted">Work</p>
+            {/* Jump list: fills the rail beside the heading. Phones reach the cards quickly without it. */}
+            <nav aria-label="All projects" className="mt-8 hidden md:block">
+              <ol className="border-t border-line">
+                {projects.map((p, i) => (
+                  <li key={p.slug} className="border-b border-line">
+                    <Link href={`/work/${p.slug}`} className="group flex items-baseline gap-3 py-2.5 text-[0.95rem] leading-snug">
+                      <span aria-hidden className="text-xs tabular-nums text-muted">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="underline-offset-4 group-hover:underline">{p.title}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </div>
           <div className="col-span-12 md:col-span-9">
             <h1 className="max-w-[14ch] text-h1 font-semibold">
               Worked across industries. <span className="serif-accent">Same approach.</span>
